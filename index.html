@@ -3,21 +3,24 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Seif Aldeen | Embedded Systems & PCB Design Engineer</title>
-    <meta name="description" content="Portfolio of Seif Aldeen: ESP32 and Raspberry Pi embedded systems, mixed-signal and RF-aware PCB design, hardware integration, and evidence-based validation.">
+    <title>Seif Aldeen Saeed | PCB Design &amp; Embedded Hardware</title>
+    <meta name="description" content="Explore Seif Aldeen Saeed’s multilayer KiCad PCBs, Raspberry Pi CM4 carrier designs, ESP32 wearables and tested robotics prototypes.">
+    <link rel="preload" as="image" href="assets/project-poster.webp">
     <link rel="canonical" href="https://seif-aldeen.github.io/">
-    <meta property="og:title" content="Seif Aldeen | Embedded Systems & PCB Design Engineer">
-    <meta property="og:description" content="Embedded hardware, PCB design, manufacturing releases, and verified system integration.">
+    <meta property="og:title" content="Seif Aldeen Saeed | PCB Design &amp; Embedded Hardware">
+    <meta property="og:description" content="KiCad PCB design, ESP32 sensor and IoT hardware, and documented prototype handoffs.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://seif-aldeen.github.io/">
-    <meta property="og:image" content="https://seif-aldeen.github.io/assets/projects/onpole-wearable-pcb/top-view.png">
+    <meta property="og:image" content="https://seif-aldeen.github.io/assets/projects/onpole-wearable-pcb/wearable-top.webp">
+    <meta property="og:image:alt" content="KiCad 3D render of the top side of the OnPole six-layer wearable PCB">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20260827-3">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23f59e0b'/><text x='16' y='22' font-size='18' font-weight='800' text-anchor='middle' fill='%23000'>SA</text></svg>">
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Seif Aldeen Saeed Ahmed","jobTitle":"PCB Design and Embedded Systems Engineer","url":"https://seif-aldeen.github.io/","sameAs":["https://www.upwork.com/freelancers/seifaldeen1","https://www.linkedin.com/in/-seifaldeen/","https://github.com/seif-aldeen"],"alumniOf":{"@type":"CollegeOrUniversity","name":"Helwan National University"},"knowsAbout":["PCB Design","Embedded Systems","KiCad","ESP32","Raspberry Pi","Mixed-Signal Electronics","GNSS","Robotics"]}</script>
+    <link rel="stylesheet" href="styles.css?v=20261229d">
+    <link rel="icon" type="image/svg+xml" href="assets/sa.svg">
+    <meta name="theme-color" content="#09121e">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Seif Aldeen Saeed","jobTitle":"R&D Technical Engineer","worksFor":{"@type":"Organization","name":"Pivotic"},"description":"PCB design and embedded hardware specialist and Mechatronics, Robotics, and Automation Engineering student at Helwan National University.","url":"https://seif-aldeen.github.io/","sameAs":["https://www.upwork.com/freelancers/seifaldeen1","https://www.linkedin.com/in/-seifaldeen/","https://github.com/seif-aldeen"],"knowsAbout":["PCB design","KiCad","ESP32","Sensor interfaces","Mixed-signal electronics","IoT","Raspberry Pi","Linux","Python"]}</script>
   </head>
   <body>
     <div class="scroll-progress" id="scrollProgress"></div>
@@ -25,86 +28,65 @@
 
     <header class="site-header" id="header" role="banner">
       <a class="brand" href="#top" aria-label="Home">
-        <span class="brand-name">Seif Aldeen<span class="brand-dot"></span></span>
+        <img class="sa-mark" alt="" width="39" height="39" src="assets/sa.svg"><span class="brand-name">Seif Aldeen Saeed</span>
       </a>
-      <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false">
+      <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav">
         <span class="hamburger-line"></span>
         <span class="hamburger-line"></span>
         <span class="hamburger-line"></span>
       </button>
       <nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
-        <a href="#about">About</a>
         <a href="#work">Projects</a>
-        <a href="#skills">Skills</a>
+        <a href="#services">Services</a>
+        <a href="#about">About</a>
         <a href="#experience">Experience</a>
-        <a href="#contact">Contact</a>
+        <a href="#contact">Contact ↗</a>
       </nav>
     </header>
 
     <main id="main-content">
-      <section class="hero fade-in" id="top" data-section="hero">
+      <section class="hero" id="top" data-section="hero">
         <div class="hero-video-bg">
-          <video muted loop playsinline preload="none" poster="assets/projects/suspension/02.jpg" aria-hidden="true">
-            <source data-src="assets/hero-bg.mp4" type="video/mp4">
+          <video poster="assets/project-poster.webp" muted playsinline preload="none" aria-hidden="true">
+            <source data-src="assets/project-reel.mp4" type="video/mp4">
           </video>
+          <img class="scene-still" id="sceneStill" alt="" hidden>
           <div class="hero-video-overlay"></div>
+          <span class="scene-tag" id="sceneTag">01 / 04 &nbsp; · &nbsp; First place</span>
         </div>
         <div class="hero-content">
-          <p class="eyebrow" id="hero-eyebrow" data-edit data-label="Eyebrow Text">Embedded Systems & PCB Design Engineer</p>
-          <h1 id="hero-headline" data-edit data-label="Headline">Building <span class="highlight">Embedded</span> Systems & Intelligent Hardware.</h1>
-          <p class="hero-copy" id="hero-desc" data-edit data-label="Description">
-            I design ESP32 and Raspberry Pi systems, mixed-signal and RF-aware PCBs, manufacturing releases, and bench-tested hardware/software integrations — with clear evidence for what is complete and what still needs validation.
-          </p>
+          <p class="eyebrow" id="hero-eyebrow" data-edit data-label="Eyebrow Text">Seif Aldeen Saeed &nbsp; / &nbsp; Hardware Engineer</p>
+          <h1 id="hero-headline" data-edit data-label="Headline">PCB design &amp;<br><span class="highlight">embedded<br> systems.</span></h1>
+          <p class="hero-identity" id="hero-identity" data-edit data-label="Professional and Student Roles">R&amp;D at Pivotic · Freelance engineer on Upwork</p>
+          <p class="hero-copy" id="hero-desc" data-edit data-label="Description">From six-layer wearables to competition robots, I design the boards, write firmware and test the hardware.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#work">View My Work</a>
-            <a class="button button-secondary" href="https://www.upwork.com/freelancers/seifaldeen1" target="_blank" rel="noopener noreferrer">Hire Me on Upwork</a>
-            <a class="button button-secondary" href="mailto:seifaldeengr@gmail.com">Let's Talk</a>
-            <a class="button button-outline" href="assets/resume.pdf" target="_blank" rel="noopener noreferrer">Download Resume</a>
+            <a class="button button-primary" href="#work">View Projects ↓</a>
+            <a class="button button-outline" href="https://www.upwork.com/freelancers/seifaldeen1" target="_blank" rel="noopener noreferrer">Hire Me on Upwork</a>
+          </div>
+          <div class="hero-meta">
+            <a href="#freelance">Top Rated on Upwork · 100% Job Success</a>
+            <a href="assets/resume.pdf" target="_blank" rel="noopener noreferrer">Résumé (PDF)</a>
           </div>
         </div>
-        <div class="hero-visual">
-          <div class="hero-profile">
-            <div class="hero-profile-ring"></div>
-            <img src="assets/profile.jpg" alt="Seif Aldeen Saeed" class="hero-profile-img" id="hero-profile-img" data-edit data-label="Profile Photo" onerror="this.style.display='none'">
+        <div class="reel-panel" aria-label="Project showreel">
+          <div class="reel-caption"><a href="project.html?id=ctf-robot" id="reelLink">Auxilio · Competition robot</a>
+            <button class="hero-motion-control" type="button" id="heroMotion" hidden>Play</button>
           </div>
-        </div>
-      </section>
-
-      <section class="section about-section fade-in" id="about" data-section="about" aria-labelledby="about-heading">
-        <div class="about-content">
-          <div class="about-text">
-            <h2 id="about-heading">About Me</h2>
-            <p id="about-p1" data-edit data-label="About Paragraph 1">I'm a Mechatronics and Robotics Engineering student at Helwan National University and a freelance <strong>Embedded Systems & PCB Design Engineer</strong>. I work across ESP32 and Raspberry Pi platforms, mixed-signal and RF-aware PCB design, power and sensor interfaces, Linux services, manufacturing releases, and bench integration. I also founded and lead the <strong>Spark X Racing Team</strong>.</p>
-            <p id="about-p2" data-edit data-label="About Paragraph 2">My work connects the full engineering path—from architecture and schematic decisions to layout, documentation, troubleshooting, and evidence-based handoff. I report validation honestly: designed is not fabricated, fabricated is not brought up, and a successful bench prototype is not automatically a finished product.</p>
-            <div class="about-stats">
-              <div class="stat">
-                <span class="stat-number" id="statProjects" aria-live="polite">—</span>
-                <span class="stat-label">Engineering Projects</span>
-              </div>
-              <div class="stat">
-                <span class="stat-number">1</span>
-                <span class="stat-label">Team Founded</span>
-              </div>
-              <div class="stat">
-                <span class="stat-number" id="statYears">—</span>
-                <span class="stat-label">Years Building</span>
-              </div>
-            </div>
-          </div>
-          <div class="about-visual">
-            <div class="about-image-frame">
-              <img src="assets/about.jpg" alt="Seif Aldeen working" id="about-img" data-edit data-label="About Photo" onerror="this.style.display='none'">
-            </div>
+          <div class="reel-chapters" aria-label="Choose a scene">
+            <button type="button" data-scene="ctf-robot" aria-label="Auxilio competition robot" aria-pressed="true">01</button>
+            <button type="button" data-scene="hand-gesture-rc" aria-label="Gesture controlled car" aria-pressed="false">02</button>
+            <button type="button" data-scene="onpole-wearable-pcb" aria-label="Six-layer wearable" aria-pressed="false">03</button>
+            <button type="button" data-scene="apex" aria-label="APEX simulation" aria-pressed="false">04</button>
           </div>
         </div>
       </section>
 
-      <section class="section fade-in" id="work" aria-labelledby="work-heading">
+      <section class="section" id="work" aria-labelledby="work-heading">
         <div class="section-heading">
-          <h2 id="work-heading">Selected Engineering Work</h2>
-          <p>Filter the portfolio, open a case study, and review the evidence behind each engineering status.</p>
+          <h2 id="work-heading">Selected work</h2>
+          <p>Explore the hardware, design decisions and test results behind each project.</p>
         </div>
-        <div class="project-browser" id="projectGrid" aria-live="polite" aria-busy="true">
+        <div class="project-browser" id="projectGrid" aria-busy="true">
           <div class="project-skeleton" aria-hidden="true"></div>
           <div class="project-skeleton" aria-hidden="true"></div>
           <div class="project-skeleton" aria-hidden="true"></div>
@@ -116,73 +98,109 @@
         <div class="section-heading freelance-heading-row">
           <div>
             <p class="eyebrow">Upwork Track Record</p>
-            <h2 id="freelance-heading" data-edit data-label="Freelance Heading">Trusted for Detailed, Manufacturing-Ready Engineering</h2>
-            <p id="freelance-desc" data-edit data-label="Freelance Description">Freelance PCB design and embedded integration with clear milestones, fast communication, and honest validation boundaries.</p>
+            <h2 id="freelance-heading" data-edit data-label="Freelance Heading">Client Feedback</h2>
+            <p id="freelance-desc" data-edit data-label="Freelance Description">Selected feedback from three Upwork hardware projects.</p>
           </div>
           <a class="button button-primary" href="https://www.upwork.com/freelancers/seifaldeen1" target="_blank" rel="noopener noreferrer">View Upwork Profile</a>
         </div>
         <div class="upwork-metrics" aria-label="Upwork profile highlights">
-          <div class="upwork-metric"><strong id="upwork-success" data-edit data-label="Job Success">100%</strong><span>Job Success</span></div>
-          <div class="upwork-metric"><strong id="upwork-badge" data-edit data-label="Upwork Badge">Rising Talent</strong><span>Upwork Badge</span></div>
-          <div class="upwork-metric"><strong id="upwork-jobs" data-edit data-label="Total Jobs">4</strong><span>Total Jobs</span></div>
-          <div class="upwork-metric"><strong id="upwork-response" data-edit data-label="Average Response">0-4h</strong><span>Average Response</span></div>
+          <div class="upwork-metric"><strong id="upwork-badge" data-edit data-label="Upwork Badge">Top Rated</strong><span>Upwork</span></div>
+          <div class="upwork-metric"><strong id="upwork-success" data-edit data-label="Job Success">100%</strong><span>Job Success Score</span></div>
         </div>
         <div class="testimonial-grid">
           <article class="testimonial-card">
             <div class="testimonial-rating" aria-label="5 out of 5 stars">★★★★★ <span>5.0</span></div>
+            <h3 id="testimonial-cm4-title" data-edit data-label="CM4 Review Title">Raspberry Pi CM4 Carrier</h3>
+            <blockquote id="testimonial-cm4" data-edit data-label="CM4 Review">“Outstanding PCB reverse-engineering and KiCad 4-layer carrier board design!”</blockquote>
+            <p class="testimonial-source">CM4 client · Upwork</p>
+            <a href="project.html?id=cm4-carrier">View CM4 case study</a>
+          </article>
+          <article class="testimonial-card">
+            <div class="testimonial-rating" aria-label="5 out of 5 stars">★★★★★ <span>5.0</span></div>
             <h3 id="testimonial-onpole-title" data-edit data-label="OnPole Review Title">Six-Layer Wearable PCB</h3>
-            <blockquote id="testimonial-onpole" data-edit data-label="OnPole Review">“A complete six-layer manufacturing release... clean on verification, honest about risks, and passed the fabricator's audit.”</blockquote>
-            <a href="project.html?id=onpole-wearable-pcb">View OnPole case study →</a>
+            <blockquote id="testimonial-onpole" data-edit data-label="OnPole Review">“The board passed the fabricator’s audit and is now in production. I would hire him again.”</blockquote>
+            <p class="testimonial-source">OnPole client · Upwork</p>
+            <a href="project.html?id=onpole-wearable-pcb">View OnPole case study</a>
           </article>
           <article class="testimonial-card">
             <div class="testimonial-rating" aria-label="5 out of 5 stars">★★★★★ <span>5.0</span></div>
             <h3 id="testimonial-neon-title" data-edit data-label="Neon Leon Review Title">Smart Security Device</h3>
             <blockquote id="testimonial-neon" data-edit data-label="Neon Leon Review">“So great to work with and so detailed and quick communicator!!”</blockquote>
-            <a href="project.html?id=neon-leon-security">View Neon Leon case study →</a>
+            <p class="testimonial-source">Neon Leon client · Upwork</p>
+            <a href="project.html?id=neon-leon-security">View Neon Leon case study</a>
           </article>
+        </div>
+      </section>
+
+      <section class="section fade-in services-section" id="services" data-section="services" aria-labelledby="services-heading">
+        <div class="section-heading">
+          <h2 id="services-heading" data-edit data-label="Services Heading">Engineering Services</h2>
+        </div>
+        <div class="services-grid">
+          <article class="skill-box"><svg class="discipline" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M8 8h3v3H8z M14 16h3 M11 10h5v3 M8 14v2h3"/></svg>
+            <h3>KiCad Schematic &amp; PCB Design</h3>
+            <p>Reconstruct existing boards from reference material, review schematics and footprints, and route two- to six-layer PCBs in KiCad.</p>
+          </article>
+          <article class="skill-box"><svg class="discipline" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z M10 10h4v4h-4z M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></svg>
+            <h3>ESP32 &amp; Sensor Hardware</h3>
+            <p>Integrate ESP32, sensors, power, and mixed-signal interfaces. Revise existing boards and resolve fabrication or assembly issues.</p>
+          </article>
+          <article class="skill-box"><svg class="discipline" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z M14 3v5h5 M8 14l3 3 5-6"/></svg>
+            <h3>Manufacturing Handoff</h3>
+            <p>Prepare native KiCad files, Gerbers and drill files, BOM/CPL, STEP models, and build notes as agreed for fabrication and assembly.</p>
+          </article>
+          <article class="skill-box"><svg class="discipline" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M5 12h4l2-5 3 10 2-5h3"/></svg>
+            <h3>Prototype Integration</h3>
+            <p>Integrate Raspberry Pi, Linux, and Python with physical hardware. Document bench tests and observations when testing is included in scope.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section about-section fade-in" id="about" data-section="about" aria-labelledby="about-heading">
+        <div class="about-content">
+          <div class="about-text">
+            <h2 id="about-heading">About Me</h2>
+            <p id="about-p1" data-edit data-label="About Paragraph 1">My first product, <a href="project.html?id=pocketbench">PocketBench PT01</a>, grew out of a practical problem in robotics. When a servo stops moving, I want to check both the servo and its control signal with one handheld tool. I designed the PCB, firmware and enclosure, and built a simulator for the controls.</p>
+            <p id="about-career" data-edit data-label="About Career">I work part-time as an R&amp;D Technical Engineer at Pivotic, where I help improve existing smart-home products with Home Assistant and Tuya. I study Mechatronics, Robotics, and Automation Engineering at Helwan National University.</p>
+            <p id="about-p2" data-edit data-label="About Paragraph 2">On Upwork, I reconstructed a <a href="project.html?id=cm4-carrier">four-layer Raspberry Pi CM4 carrier</a> from board photos and measurements. I also routed <a href="project.html?id=onpole-wearable-pcb">a six-layer wearable</a> and prepared <a href="project.html?id=grtb001-telemetry">a telemetry board</a> for fabrication review. For <a href="project.html?id=neon-leon-security">Neon Leon</a>, I built a Raspberry Pi bench prototype that the client accepted, then assembled a custom ESP32 board to simplify the wiring. Final testing is underway.</p>
+          </div>
+          <div class="about-visual">
+            <div class="about-image-frame">
+              <img src="assets/about.jpg" alt="Seif Aldeen Saeed" id="about-img" data-edit data-label="About Photo" loading="lazy" onerror="this.style.display='none'">
+            </div>
+          </div>
         </div>
       </section>
 
       <section class="section skills-section fade-in" id="skills" data-section="skills" aria-labelledby="skills-heading">
         <div class="section-heading">
-          <h2 id="skills-heading" data-edit data-label="Skills Heading">Technical Arsenal</h2>
-          <p id="skills-desc" data-edit data-label="Skills Description">A practical toolkit for PCB release, embedded integration, mechanical design, and evidence-based validation.</p>
+          <h2 id="skills-heading" data-edit data-label="Skills Heading">Technical Skills</h2>
         </div>
         <div class="skills-grid">
           <div class="skill-box">
-            <h3 id="skill-title-1" data-edit data-label="Skill Group 1">Embedded Software</h3>
+            <h3 id="skill-title-1" data-edit data-label="Skill Group 1">PCB &amp; Embedded Hardware</h3>
             <ul>
-              <li>Python</li>
-              <li>Embedded C/C++ (Arduino, ESP32)</li>
-              <li>Linux & systemd Services</li>
-              <li>State Machines & Hardware APIs</li>
+              <li>KiCad schematic capture, layout, ERC and DRC</li>
+              <li>ESP32 / ESP32-S3, sensor interfaces and IoT</li>
+              <li>Mixed-signal and RF-aware layout, power and data acquisition</li>
+              <li>Footprint verification, hardware debugging and manufacturing files</li>
             </ul>
           </div>
           <div class="skill-box">
-            <h3 id="skill-title-2" data-edit data-label="Skill Group 2">PCB & Manufacturing</h3>
+            <h3 id="skill-title-2" data-edit data-label="Skill Group 2">Software &amp; System Integration</h3>
             <ul>
-              <li>KiCad Schematic & Layout</li>
-              <li>Mixed-Signal & RF-Aware Routing</li>
-              <li>DFM, BOM, CPL & Release Control</li>
-              <li>ERC / DRC & Design Reviews</li>
+              <li>Raspberry Pi CM4 carriers, Linux, Python and systemd</li>
+              <li>Embedded C/C++ and Arduino</li>
+              <li>I²C, SPI, UART, I²S and GPIO</li>
+              <li>Bench integration and troubleshooting</li>
             </ul>
           </div>
           <div class="skill-box">
-            <h3 id="skill-title-3" data-edit data-label="Skill Group 3">Hardware Integration</h3>
+            <h3 id="skill-title-3" data-edit data-label="Skill Group 3">Robotics, Control &amp; Leadership</h3>
             <ul>
-              <li>ESP32 & Raspberry Pi</li>
-              <li>Power, USB-C & Battery Systems</li>
-              <li>GNSS, IMU & Precision ADCs</li>
-              <li>I²C, SPI, UART, I²S & GPIO</li>
-            </ul>
-          </div>
-          <div class="skill-box">
-            <h3 id="skill-title-4" data-edit data-label="Skill Group 4">Mechanical & Leadership</h3>
-            <ul>
-              <li>Autodesk Inventor & AutoCAD</li>
-              <li>MATLAB / Simulink</li>
-              <li>Technical Team Leadership (Spark X)</li>
-              <li>Client Handoffs & Documentation</li>
+              <li>Robot control and sensor integration</li>
+              <li>Autodesk Inventor and MATLAB/Simulink</li>
+              <li>Arduino teaching and student team coordination</li>
             </ul>
           </div>
         </div>
@@ -190,43 +208,69 @@
 
       <section class="section fade-in" id="experience" data-section="experience" aria-labelledby="exp-heading">
         <div class="section-heading">
-          <h2 id="exp-heading" data-edit data-label="Experience Heading">Experience & Leadership</h2>
+          <h2 id="exp-heading" data-edit data-label="Experience Heading">Experience &amp; Education</h2>
         </div>
+        <h3 class="timeline-group-title">Professional Experience</h3>
         <div class="timeline">
           <div class="timeline-item">
-            <div class="time" id="exp-upwork-time" data-edit data-label="Upwork Dates">2026 - Present</div>
+            <div class="time" id="exp-pivotic-time" data-edit data-label="Pivotic Dates">August 2026–Present</div>
             <div class="timeline-content">
-              <h3 id="exp-upwork-role" data-edit data-label="Upwork Role">Freelance PCB Design & Embedded Systems Engineer</h3>
-              <h4 id="exp-upwork-company" data-edit data-label="Upwork Platform">Upwork</h4>
-              <p id="exp-upwork-desc" data-edit data-label="Upwork Description">100% Job Success and Rising Talent. Delivering embedded and PCB projects from requirements through controlled handoff: mixed-signal and RF-aware board design, manufacturing releases, Raspberry Pi and ESP32 integration, Linux services, troubleshooting, and evidence-based validation.</p>
+              <h3 id="exp-pivotic-role" data-edit data-label="Pivotic Role">R&amp;D Technical Engineer</h3>
+              <h4 id="exp-pivotic-company" data-edit data-label="Pivotic Classification">Pivotic · Part-time · On-site · New Cairo, Egypt</h4>
+              <p id="exp-pivotic-desc" data-edit data-label="Pivotic Description">Developing and improving existing smart-home products with Home Assistant and Tuya.</p>
             </div>
           </div>
           <div class="timeline-item">
-            <div class="time" id="exp-spark-time" data-edit data-label="Spark X Dates">2025 - Present</div>
+            <div class="time" id="exp-upwork-time" data-edit data-label="Upwork Dates">June 2026–Present</div>
             <div class="timeline-content">
-              <h3 id="exp-spark-role" data-edit data-label="Spark X Role">Founder & Vice Captain</h3>
-              <h4 id="exp-spark-company" data-edit data-label="Spark X Team">Spark X Racing Team</h4>
-              <p id="exp-spark-desc" data-edit data-label="Spark X Description">Founded and lead the first racing team at Helwan National University. Directing technical sub-teams (Suspension, Autonomous), managing recruitment, organizing workshops, and overseeing the structural design process.</p>
-            </div>
-          </div>
-          <div class="timeline-item">
-            <div class="time" id="exp-edu-time" data-edit data-label="Education Dates">2024 - 2028 (expected)</div>
-            <div class="timeline-content">
-              <h3 id="exp-edu-degree" data-edit data-label="Degree">B.Sc. Mechatronics and Robotics Engineering</h3>
-              <h4 id="exp-edu-school" data-edit data-label="University">Helwan National University</h4>
-              <p id="exp-edu-desc" data-edit data-label="Education Description">Building practical experience through embedded systems, PCB design, vehicle dynamics, robotics competitions, and technical team leadership alongside the degree.</p>
+              <h3 id="exp-upwork-role" data-edit data-label="Upwork Role">Freelance PCB Design &amp; Embedded Hardware Engineer</h3>
+              <h4 id="exp-upwork-company" data-edit data-label="Upwork Platform">Upwork · Cairo, Egypt · Remote</h4>
+              <p id="exp-upwork-desc" data-edit data-label="Upwork Description">Design and reconstruct multilayer PCBs in KiCad for Raspberry Pi CM4 and ESP32-S3 products. Check connector fit, footprints and routing against mechanical constraints, prepare fabrication and assembly files, and test embedded prototypes on the bench.</p>
             </div>
           </div>
         </div>
+        <h3 class="timeline-group-title">Education</h3>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="time" id="exp-edu-time" data-edit data-label="Education Dates">September 2024–July 2028 (expected)</div>
+            <div class="timeline-content">
+              <h3 id="exp-edu-degree" data-edit data-label="Degree">Bachelor of Engineering in Mechatronics, Robotics, and Automation Engineering</h3>
+              <h4 id="exp-edu-school" data-edit data-label="University">Helwan National University</h4>
+              <p id="exp-edu-desc" data-edit data-label="Education Description">CGPA 3.60/4.00 · Ranked second in my cohort.</p>
+            </div>
+          </div>
+        </div>
+        <h3 class="timeline-group-title">Student Leadership &amp; Volunteering</h3>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="time" id="exp-ieee-time" data-edit data-label="IEEE Director Dates">July 2026–Present</div>
+            <div class="timeline-content">
+              <h3 id="exp-ieee-role" data-edit data-label="IEEE Director Role">R&amp;D Control Director</h3>
+              <h4><a href="https://events.vtools.ieee.org/m/571179" target="_blank" rel="noopener noreferrer">IEEE Capital Student Branch</a> · Robotics and Automation Society (formerly HSB)</h4>
+              <p id="exp-ieee-support" data-edit data-label="Previous IEEE Role">Previously a RAS Technical Support Volunteer through July 2026. Taught Arduino, helped integrate sensors and actuators, and supported student robotics teams with embedded and control troubleshooting.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="time" id="exp-spark-time" data-edit data-label="Spark X Dates">January 2025–Present</div>
+            <div class="timeline-content">
+              <h3 id="exp-spark-role" data-edit data-label="Spark X Role">Vice Captain</h3>
+              <h4 id="exp-spark-company" data-edit data-label="Spark X Team">Spark X Racing Team · Helwan National University</h4>
+              <p id="exp-spark-desc" data-edit data-label="Spark X Description">Support team leadership and recruitment, coordinate sub-teams, organize meetings and workshops, and represent the team.</p>
+            </div>
+          </div>
+        </div>
+        <h3 class="timeline-group-title">Earlier Training</h3>
+        <p class="training-note">Agiba Petroleum Company and Citroën Service Center. Observed industrial and automotive work, including maintenance and diagnostics at Citroën.</p>
       </section>
 
       <section class="section contact-section fade-in" id="contact" data-section="contact" aria-labelledby="contact-heading">
         <div class="contact-card">
-          <h2 id="contact-heading" data-edit data-label="Contact Heading">Ready to build something great?</h2>
-          <p id="contact-desc" data-edit data-label="Contact Description">I am actively seeking internships, junior engineering roles, and freelance technical projects. Let's connect.</p>
+          <h2 id="contact-heading" data-edit data-label="Contact Heading">Discuss Your Hardware Project</h2>
+          <p id="contact-desc" data-edit data-label="Contact Description">Tell me what stage the project is at, what constraints the board needs to meet, and what you need delivered. If you have a schematic or KiCad files you can share, include those for context.</p>
           <div class="contact-links">
             <a href="https://www.upwork.com/freelancers/seifaldeen1" target="_blank" rel="noopener noreferrer" class="button button-primary">Hire Me on Upwork</a>
-            <a href="mailto:seifaldeengr@gmail.com" class="button button-primary"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-right:6px;"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>Email Me</a>
+            <a href="mailto:seifaldeengr@gmail.com" class="button button-outline"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-right:6px;"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>Email Me</a>
+            <button class="utility" data-copy="email" type="button">Copy email</button>
           </div>
           <div class="social-links">
             <a href="https://www.linkedin.com/in/-seifaldeen/" target="_blank" rel="noopener noreferrer" class="social-link" title="LinkedIn">
@@ -247,11 +291,11 @@
     </main>
 
     <footer class="site-footer" role="contentinfo">
-      <p>&copy; <span id="year"></span> Seif Aldeen Saeed Ahmed. All rights reserved.</p>
+      <p>&copy; <span id="year"></span> Seif Aldeen Saeed. All rights reserved.</p>
     </footer>
 
-    <script src="portfolio-data.js"></script>
-    <script src="site-content.js"></script>
-    <script src="script.js?v=20260827-3"></script>
+    <script src="portfolio-data.js?v=20261229d"></script>
+    <script src="site-content.js?v=20261229d"></script>
+    <script src="script.js?v=20261229d"></script>
   </body>
 </html>

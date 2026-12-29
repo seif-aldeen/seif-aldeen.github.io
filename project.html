@@ -3,43 +3,53 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Project Details | Seif Aldeen</title>
+    <title>Engineering Case Study | Seif Aldeen Saeed</title>
     <meta name="description" content="Project detail page for Seif Aldeen's portfolio.">
     <link rel="canonical" href="https://seif-aldeen.github.io/project.html">
     <meta property="og:type" content="article">
-    <meta property="og:title" content="Engineering Project | Seif Aldeen">
-    <meta property="og:description" content="Engineering case study by Seif Aldeen.">
-    <meta property="og:image" content="https://seif-aldeen.github.io/assets/projects/onpole-wearable-pcb/top-view.png">
+    <meta property="og:title" content="Engineering Case Study | Seif Aldeen Saeed">
+    <meta property="og:description" content="PCB design and embedded hardware case studies by Seif Aldeen Saeed.">
+    <meta property="og:url" content="https://seif-aldeen.github.io/project.html">
+    <meta property="og:image" content="https://seif-aldeen.github.io/assets/projects/onpole-wearable-pcb/wearable-top.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20260827-3">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23f59e0b'/><text x='16' y='22' font-size='18' font-weight='800' text-anchor='middle' fill='%23000'>SA</text></svg>">
+    <meta property="og:image:alt" content="KiCad 3D render of the top side of the OnPole six-layer wearable PCB">
+    <link rel="stylesheet" href="styles.css?v=20261229d">
+    <link rel="icon" type="image/svg+xml" href="assets/sa.svg">
+    <meta name="theme-color" content="#09121e">
   </head>
   <body class="project-page">
+    <header class="case-bar"><a class="brand" href="index.html"><img class="sa-mark" alt="" width="39" height="39" src="assets/sa.svg"><span class="brand-name">Seif Aldeen Saeed</span></a><button class="utility" data-copy="project" type="button">Copy link</button></header>
     <main>
+      <div class="case-intro">
       <section class="project-header" id="project-header">
-        <a href="index.html" class="back-link">&larr; Back to Home</a>
+        <a href="index.html#work" class="back-link">&larr; All projects</a>
         <h1>Loading...</h1>
         <span class="card-label"></span>
-        <ul class="tag-list" style="justify-content: center;"></ul>
+        <p id="caseSummary"></p>
+        <ul class="tag-list"></ul>
         <div id="projectStatusDetail"></div>
         <div class="project-rating-detail" id="projectRatingDetail" hidden></div>
       </section>
 
+      <div class="case-viewer">
       <div class="media-container">
         <img alt="Project Media">
       </div>
+      <p class="lead-media-caption" id="leadMediaCaption"></p>
 
       <div class="gallery-thumbnails" id="galleryThumbnails" aria-label="Project media"></div>
 
+      </div>
+      </div>
       <nav class="case-study-nav" aria-label="Case study sections">
         <a href="#case-overview">Overview</a>
         <a href="#case-objective">Objective</a>
         <a href="#detailMilestones">Milestones</a>
         <a href="#detailDecisions">Decisions</a>
-        <a href="#detailDeliverables">Evidence</a>
-        <a href="#detailResults">Results</a>
+        <a href="#detailDeliverables">Deliverables</a>
+        <a href="#detailResults">Validation</a>
         <a href="#case-gallery">Gallery</a>
       </nav>
 
@@ -105,7 +115,8 @@
         <section class="project-cta" aria-labelledby="project-cta-heading">
           <div>
             <span class="card-label">Have a similar hardware challenge?</span>
-            <h2 id="project-cta-heading">Let's turn it into a reviewable, manufacturing-ready design.</h2>
+            <h2 id="project-cta-heading">Discuss your hardware project</h2>
+            <p>Share your board constraints, current design stage, and the deliverables you need.</p>
           </div>
           <div class="project-cta-actions">
             <a class="button button-primary" href="https://www.upwork.com/freelancers/seifaldeen1" target="_blank" rel="noopener noreferrer">Hire Me on Upwork</a>
@@ -121,22 +132,24 @@
     </main>
 
     <!-- Lightbox -->
-    <div class="lightbox" id="lightbox">
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Project photos">
       <button class="lightbox-close" id="lightboxClose" aria-label="Close">&times;</button>
       <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous">&#8249;</button>
       <button class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next">&#8250;</button>
+      <button type="button" class="utility" id="zoomPhoto" aria-pressed="false">Zoom in</button>
       <div class="lightbox-content">
         <img class="lightbox-img" id="lightboxImg" alt="">
       </div>
-      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <p id="photoCaption"></p>
+      <div aria-live="polite" class="lightbox-counter" id="lightboxCounter"></div>
     </div>
 
     <footer class="site-footer" role="contentinfo">
-      <p>&copy; <span id="year"></span> Seif Aldeen Saeed Ahmed. All rights reserved.</p>
+      <p>&copy; <span id="year"></span> Seif Aldeen Saeed. All rights reserved.</p>
     </footer>
 
-    <script src="portfolio-data.js"></script>
-    <script src="site-content.js"></script>
-    <script src="script.js?v=20260827-3"></script>
+    <script src="portfolio-data.js?v=20261229d"></script>
+    <script src="site-content.js?v=20261229d"></script>
+    <script src="script.js?v=20261229d"></script>
   </body>
 </html>

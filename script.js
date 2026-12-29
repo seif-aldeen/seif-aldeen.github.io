@@ -1,75 +1,6 @@
 /* ============================================================
    PORTFOLIO DATA LAYER
    ============================================================ */
-const STORAGE_KEY = 'portfolio_projects';
-const DEFAULT_PROJECTS = [
-  {
-    id: 'suspension',
-    label: 'Automotive / CAD',
-    title: 'Formula Student Suspension System',
-    description: 'Complete mechanical design and simulation of a Formula Student car suspension system, focusing on vehicle dynamics and structural integrity.',
-    tags: ['Autodesk Inventor', 'MATLAB / Simulink', 'Vehicle Dynamics'],
-    images: [],
-    detail: {
-      overview: 'A complete suspension system designed for a Formula Student race car, focusing on vehicle dynamics, suspension geometry optimization, and structural performance.',
-      role: 'I designed the suspension geometry and created the full CAD assembly using Autodesk Inventor. I also analyzed suspension kinematics and developed a quarter-car dynamic simulation model in MATLAB/Simulink.',
-      highlights: 'Double wishbone suspension design\nSuspension geometry optimization\nCamber, caster, and toe analysis\nVehicle dynamics simulation\nQuarter-car Simulink model\nLoad transfer and ride analysis\nCAD assembly and packaging',
-      challenges: 'One of the biggest challenges was balancing suspension stiffness and dynamic response while maintaining realistic Formula Student constraints. Multiple iterations were tested using simulation tools to optimize suspension travel and wheel alignment behavior.',
-      results: 'The final design achieved stable suspension kinematics and realistic dynamic behavior suitable for Formula Student applications.',
-      technologies: 'Autodesk Inventor \u2022 MATLAB \u2022 Simulink \u2022 OptimumKinematics \u2022 Vehicle Dynamics \u2022 Mechanical Design'
-    }
-  },
-  {
-    id: 'bldc',
-    label: 'Power Electronics',
-    title: 'BLDC Motor Controller (ESC)',
-    description: 'Developed an open-loop 6-step commutation driver for a 3-phase BLDC motor utilizing MOSFET inverter stages and PWM speed control.',
-    tags: ['Arduino UNO', 'Power Electronics', 'C++'],
-    images: [],
-    detail: {
-      overview: 'An electronic speed controller for brushless DC motors was designed and tested. The system uses 6-step commutation with hall-effect sensor feedback or sensorless back-EMF detection for precise motor control.',
-      role: 'I designed the power stage using discrete MOSFETs, wrote the Arduino firmware for commutation logic and PWM generation, and tested the system across various load conditions.',
-      highlights: '',
-      challenges: '',
-      results: '',
-      technologies: ''
-    }
-  },
-  {
-    id: 'auxilio',
-    label: 'Robotics / Autonomous',
-    title: 'Auxilio CTF Robot',
-    description: '1st place winning autonomous robot designed for maze navigation, obstacle avoidance, and mechanical flag capture under competition constraints.',
-    tags: ['ESP32', 'Sensor Fusion', 'State Machines'],
-    images: [],
-    detail: {
-      overview: 'A fully autonomous robot built for a capture-the-flag competition. It uses sensor fusion (ultrasonic, IR, and encoder data) to navigate unknown mazes and capture opponent flags while avoiding obstacles.',
-      role: 'I architected the state machine logic on ESP32, integrated multiple sensor inputs for reliable navigation, and designed the mechanical flag-capture mechanism with servo actuation.',
-      highlights: '',
-      challenges: '',
-      results: '',
-      technologies: ''
-    }
-  },
-  {
-    id: 'fault-detection',
-    label: 'Software / Robotics',
-    title: 'Fault Detection State Machine',
-    description: 'Developed a robust fault detection and transition logic system in Python to monitor and manage complex robotic states safely.',
-    tags: ['Python', 'Algorithm Logic', 'Systems Engineering'],
-    images: [],
-    detail: {
-      overview: 'A Python-based state machine framework for fault detection in robotic systems. It monitors sensor inputs, detects anomalies, and transitions between safe, warning, and error states with appropriate recovery actions.',
-      role: 'I designed the state transition logic, implemented the monitoring system in Python with proper exception handling, and tested it with simulated fault injection to validate robustness.',
-      highlights: '',
-      challenges: '',
-      results: '',
-      technologies: ''
-    }
-  }
-];
-
-const PAGE_KEY = 'portfolio_page';
 
 let projects = [];
 let isDevMode = false;
@@ -82,6 +13,27 @@ let adminGitHubToken = '';
 let adminGitHubRepo = 'seif-aldeen/seif-aldeen.github.io';
 let adminGitHubBranch = 'main';
 let adminDirty = false;
+let publishing = false;
+const draftKey = 'seif.admin.draft.v1';
+function storeDraft() {
+  if (!isDevMode) return;
+  try { localStorage.setItem(draftKey, JSON.stringify({projects, pageContent})); }
+  catch (_) { showToast('Draft is too large for browser storage. Keep this tab open.'); }
+}
+function restoreDraft() {
+  try {
+    const value = JSON.parse(localStorage.getItem(draftKey));
+    if (!Array.isArray(value?.projects)) return;
+    if (!confirm('Restore the unpublished draft saved in this browser? Cancel discards the draft.')) {
+      localStorage.removeItem(draftKey);
+      return;
+    }
+    projects = value.projects;
+    pageContent = value.pageContent || {};
+    sanitizeProjects();
+    adminDirty = true;
+  } catch (_) {}
+}
 let currentProjectFilter = 'All';
 
 function normalizeCoverSettings(project) {
@@ -156,59 +108,42 @@ function sanitizeProjects() {
 }
 
 async function loadData(callback) {
-  if (Array.isArray(window.PORTFOLIO_DATA)) {
-    projects = JSON.parse(JSON.stringify(window.PORTFOLIO_DATA));
-    sanitizeProjects();
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projects)); } catch (_) {}
-    if (location.protocol === 'file:') {
-      if (callback) callback();
-      return;
+  // Use the bundled projects immediately, including when opened directly.
+  if (Array.isArray(window.PORTFOLIO_DATA) && window.PORTFOLIO_DATA.length) {
+    projects = structuredClone(window.PORTFOLIO_DATA);
+  } else {
+    try {
+      var response = await fetch('portfolio-data.json', {cache:'no-store'});
+      var data = await response.json();
+      if (!response.ok || !Array.isArray(data)) throw Error('Invalid project list');
+      projects = data;
+    } catch (_) {
+      projects = [];
     }
   }
-  try {
-    var response = await fetch('portfolio-data.json', { cache: 'no-store' });
-    if (!response.ok) throw new Error('Portfolio data request failed');
-    projects = await response.json();
-    if (!Array.isArray(projects)) throw new Error('Portfolio data is invalid');
-    sanitizeProjects();
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projects)); } catch (_) {}
-  } catch (error) {
-    try {
-      var saved = localStorage.getItem(STORAGE_KEY);
-      projects = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
-    } catch (_) { projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS)); }
-    sanitizeProjects();
-    console.warn('Using cached portfolio data.', error);
-  }
+  sanitizeProjects();
   if (callback) callback();
 }
 
 function saveData(callback) {
   adminDirty = true;
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projects)); } catch (_) {}
+  storeDraft();
   updateAdminPublishState();
   if (callback) callback('');
 }
 
 async function loadPageContent(callback) {
-  pageContent = window.PORTFOLIO_PAGE_CONTENT && typeof window.PORTFOLIO_PAGE_CONTENT === 'object'
-    ? JSON.parse(JSON.stringify(window.PORTFOLIO_PAGE_CONTENT))
-    : {};
-  if (location.protocol === 'file:') {
-    if (callback) callback();
-    return;
+  pageContent = window.PORTFOLIO_PAGE_CONTENT;
+  if (!pageContent) {
+    try { pageContent = await (await fetch('site-content.json', {cache:'no-store'})).json(); }
+    catch (_) { pageContent = {}; }
   }
-  try {
-    var response = await fetch('site-content.json', { cache: 'no-store' });
-    pageContent = response.ok ? await response.json() : {};
-  } catch (_) { pageContent = {}; }
-  if (!pageContent) pageContent = {};
   if (callback) callback();
 }
 
 function savePageContent(callback) {
   adminDirty = true;
-  try { localStorage.setItem(PAGE_KEY, JSON.stringify(pageContent)); } catch (_) {}
+  storeDraft();
   updateAdminPublishState();
   if (callback) callback(true);
 }
@@ -220,7 +155,7 @@ function getProject(id) {
 function escHtml(str) {
   var d = document.createElement('div');
   d.textContent = str;
-  return d.innerHTML;
+  return d.innerHTML.replaceAll('"','&quot;').replaceAll("'",'&#39;');
 }
 
 /* ============================================================
@@ -241,6 +176,10 @@ function getEmbedUrl(src) {
   return src;
 }
 
+function coverOf(item) {
+  if (!item) return '';
+  return (item.type || detectMediaType(item.src)) === 'video' ? item.poster || '' : item.src;
+}
 function detectMediaType(src) {
   return isVideoUrl(src) ? 'video' : 'image';
 }
@@ -479,12 +418,18 @@ function initHamburger() {
     btn.classList.toggle('active');
     btn.setAttribute('aria-expanded', isOpen);
   });
+  function closeMenu() {
+    nav.classList.remove('open');
+    btn.classList.remove('active');
+    btn.setAttribute('aria-expanded', 'false');
+  }
   nav.querySelectorAll('a').forEach(function(link) {
-    link.addEventListener('click', function() {
-      nav.classList.remove('open');
-      btn.classList.remove('active');
-      btn.setAttribute('aria-expanded', 'false');
-    });
+    link.addEventListener('click', closeMenu);
+  });
+  document.addEventListener('keydown', function(event) {
+    if (event.key !== 'Escape' || !nav.classList.contains('open')) return;
+    closeMenu();
+    btn.focus();
   });
 }
 
@@ -499,13 +444,13 @@ function setupFadeObserver() {
         entry.target.classList.add('visible');
         fadeObserver.unobserve(entry.target);
       });
-    }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+    }, { threshold: 0, rootMargin: '90px 0px' });
   } catch (_) {}
 }
 
 function observeFadeElements() {
   document.querySelectorAll('.fade-in:not(.visible)').forEach(function(el) {
-    if (fadeObserver) fadeObserver.observe(el);
+    if (fadeObserver) fadeObserver.observe(el); else el.classList.add('visible');
   });
 }
 
@@ -537,8 +482,20 @@ function renderProjects() {
   grid.setAttribute('aria-busy', 'false');
   grid.innerHTML = '';
   grid.className = 'project-browser';
+  if (!projects.length && !isDevMode) { grid.innerHTML = '<p>Projects could not load. <a href="index.html#work">Try again</a></p>'; return; }
 
-  var availableProjects = projects.filter(function(project) { return isDevMode || !project.hidden; });
+  var availableProjects = projects.filter(function(project) { return isDevMode || (!project.hidden && !project.approvalPending); });
+  var heroMeta = document.querySelector('.hero-meta');
+  if (heroMeta) {
+    heroMeta.querySelector('.product-link')?.remove();
+    if (availableProjects.some(p=>p.id==='pocketbench' && p.featured && !p.hidden && !p.approvalPending)) {
+      var productLink = document.createElement('a');
+      productLink.className = 'product-link';
+      productLink.href = 'project.html?id=pocketbench';
+      productLink.textContent = 'My first product · PocketBench PT01 →';
+      heroMeta.appendChild(productLink);
+    }
+  }
   var categories = ['All'];
   availableProjects.forEach(function(project) {
     (project.categories || []).forEach(function(category) {
@@ -553,10 +510,11 @@ function renderProjects() {
   categories.forEach(function(category) {
     var button = document.createElement('button');
     button.type = 'button';
+    button.setAttribute('aria-controls','projectGrid');
     button.className = 'project-filter' + (category === currentProjectFilter ? ' active' : '');
     button.textContent = category;
     button.setAttribute('aria-pressed', category === currentProjectFilter ? 'true' : 'false');
-    button.addEventListener('click', function() { currentProjectFilter = category; renderProjects(); });
+    button.addEventListener('click', function() { currentProjectFilter = category; renderProjects(); grid.querySelector('.project-filter.active').focus({preventScroll:true}); });
     filters.appendChild(button);
   });
   grid.appendChild(filters);
@@ -581,13 +539,32 @@ function renderProjects() {
       var framing = normalizeCoverSettings(proj);
       var firstType = proj.images[0].type || detectMediaType(proj.images[0].src);
       var coverStyle = 'object-position:' + framing.focusX + '% ' + framing.focusY + '%;transform:scale(' + framing.zoom + ');transform-origin:' + framing.focusX + '% ' + framing.focusY + '%;';
-      var coverImg = '<img class="card-cover" src="' + escHtml(proj.images[0].src) + '" alt="' + escHtml(proj.title) + '" loading="lazy" style="' + coverStyle + '">';
+      var coverImg = !coverOf(proj.images[0]) ? '' : '<img class="card-cover" src="' + escHtml(coverOf(proj.images[0])) + '" alt="' + escHtml(proj.images[0].alt || proj.title) + '" loading="lazy" style="' + coverStyle + '">';
       coverHtml = '<div class="card-cover-viewport">' + coverImg + (firstType === 'video' ? '<span class="card-cover-play">\u25B6</span>' : '') + '</div>';
     }
+    if (!coverHtml && ['pocketbench','sonic-guard'].includes(proj.id)) {
+      var instrument = proj.id === 'pocketbench';
+      coverHtml = '<div class="instrument-cover" aria-hidden="true"><small>' + (instrument ? 'PT01 &nbsp; / &nbsp; ESP32' : 'ULTRASONIC DRIVER') + '</small><strong>' + (instrument ? 'PocketBench' : 'Sonic Guard') + '</strong><span>' + (instrument ? 'Components &nbsp; · &nbsp; Servo &nbsp; · &nbsp; UART' : 'Boost &nbsp; · &nbsp; H-bridge &nbsp; · &nbsp; PWM') + '</span></div>';
+    }
+    const pairConfig = {
+      'cm4-carrier':['carrier-top.webp','original-front.webp','Before · Original','After · KiCad'],
+      'hand-gesture-rc':['car-side.webp','car-front.webp','Drive chassis','Front sensors']
+    }[proj.id];
+    if (pairConfig && framing?.zoom===1 && framing.focusX===50 && framing.focusY===50 && proj.images[0]?.src.endsWith('/'+pairConfig[0])) {
+      const other=proj.images.find(x=>x.src.endsWith('/'+pairConfig[1]));
+      if(other){
+        const pair=proj.id==='cm4-carrier'?[other,proj.images[0]]:[proj.images[0],other];
+        coverHtml='<div class="paired-cover">'+pair.map((x,i)=>'<div><img loading="lazy" src="'+escHtml(x.src)+'" alt="'+escHtml(x.alt)+'"><span>'+pairConfig[2+i]+'</span></div>').join('')+'</div>';
+      }
+    }
+    if(proj.id==='suspension'&&proj.images[0]?.src.endsWith('/geometry.webp')){
+      coverHtml='<div class="cad-study">'+coverHtml+'<div><strong>Formula Student</strong><span>Double wishbone · CAD</span></div></div>';
+    }
+    if (!coverHtml) card.classList.add('text-study');
     var ratingHtml = proj.rating ? '<span class="project-rating" aria-label="' + escHtml(proj.rating) + ' out of 5 client rating"><strong>\u2605 ' + escHtml(proj.rating) + '</strong><span>Upwork client review</span></span>' : '';
-    var statusHtml = statusBadgeHtml(proj);
+    var statusHtml = isDevMode || proj.id === 'ctf-robot' ? statusBadgeHtml(proj) : '';
     var hiddenHtml = proj.hidden ? '<span class="project-hidden-badge">Hidden</span>' : '';
-    card.innerHTML = overlay + '<div class="project-cover-shell">' + coverHtml + statusHtml + hiddenHtml + '<span class="view-case-study">View Case Study \u2192</span></div><div class="card-content"><span class="card-label">' + escHtml(proj.label) + '</span>' + ratingHtml + '<h3>' + escHtml(proj.title) + '</h3><p>' + escHtml(proj.description) + '</p><ul class="tag-list">' + proj.tags.slice(0, 5).map(function(t) { return '<li>' + escHtml(t) + '</li>'; }).join('') + '</ul></div>';
+    card.innerHTML = overlay + '<div class="project-cover-shell">' + coverHtml + statusHtml + hiddenHtml + '<span class="view-case-study">View Case Study \u2192</span></div><div class="card-content"><span class="card-label">' + escHtml(proj.label) + '</span>' + ratingHtml + '<h3>' + escHtml(proj.title) + '</h3><p>' + escHtml(proj.description) + '</p><ul class="tag-list">' + proj.tags.slice(0, 3).map(function(t) { return '<li>' + escHtml(t) + '</li>'; }).join('') + '</ul></div>';
     if (isDevMode) {
       card.addEventListener('click', function(e) { e.preventDefault(); openEditor(proj.id); });
       card.addEventListener('mouseenter', function() { var o = card.querySelector('.edit-overlay'); if (o) o.style.opacity = '1'; });
@@ -613,13 +590,13 @@ function renderProjects() {
     return card;
   }
 
-  function appendGroup(title, description, groupProjects, className) {
+  function appendGroup(title, groupProjects, className) {
     if (!groupProjects.length) return;
     var section = document.createElement('section');
     section.className = 'project-group ' + className;
     var heading = document.createElement('div');
     heading.className = 'project-group-heading';
-    heading.innerHTML = '<div><h3>' + escHtml(title) + '</h3><p>' + escHtml(description) + '</p></div><span>' + groupProjects.length + ' project' + (groupProjects.length === 1 ? '' : 's') + '</span>';
+    heading.innerHTML = '<h3>' + escHtml(title) + '</h3><span>' + groupProjects.length + ' project' + (groupProjects.length === 1 ? '' : 's') + '</span>';
     var cards = document.createElement('div');
     cards.className = 'work-grid';
     groupProjects.forEach(function(project) { cards.appendChild(createProjectCard(project)); });
@@ -628,14 +605,14 @@ function renderProjects() {
     grid.appendChild(section);
   }
 
-  appendGroup('Featured Case Studies', 'The strongest evidence of client delivery, manufacturing release, and verified engineering work.', featured, 'featured-projects');
+  appendGroup('Featured projects', featured, 'featured-projects');
 
   if (more.length) {
     var moreDetails = document.createElement('details');
     moreDetails.className = 'more-projects-panel';
-    moreDetails.open = isDevMode || currentProjectFilter !== 'All';
+    moreDetails.open = true;
     var summary = document.createElement('summary');
-    summary.innerHTML = '<span><strong>More Engineering Projects</strong><small>Robotics, electronics, competition systems, and earlier builds</small></span><span class="more-project-count">' + more.length + ' projects</span>';
+    summary.innerHTML = '<span><strong>More projects</strong><small>Prototypes, control systems and student work</small></span><span class="more-project-count">' + more.length + (more.length===1?' project':' projects') + '</span>';
     var moreGrid = document.createElement('div');
     moreGrid.className = 'work-grid more-projects-grid';
     more.forEach(function(project) { moreGrid.appendChild(createProjectCard(project)); });
@@ -647,7 +624,7 @@ function renderProjects() {
   if (!featured.length && !more.length) {
     var empty = document.createElement('p');
     empty.className = 'project-filter-empty';
-    empty.textContent = 'No projects match this filter.';
+    empty.textContent = 'No matches. Select a different category.';
     grid.appendChild(empty);
   }
   if (isDevMode) {
@@ -658,18 +635,6 @@ function renderProjects() {
     grid.appendChild(addCard);
   }
   observeFadeElements();
-  updateAboutStats();
-}
-
-function updateAboutStats() {
-  var el = document.getElementById('statProjects');
-  if (el) el.textContent = projects.length;
-  var yearsEl = document.getElementById('statYears');
-  if (yearsEl) {
-    var startYear = 2024;
-    var diff = new Date().getFullYear() - startYear;
-    yearsEl.textContent = diff;
-  }
 }
 
 /* ============================================================
@@ -701,6 +666,7 @@ async function githubPutFile(filePath, contentBase64, message) {
   var endpoint = 'https://api.github.com/repos/' + adminGitHubRepo + '/contents/' + safePath;
   var headers = { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + adminGitHubToken, 'X-GitHub-Api-Version': '2022-11-28' };
   var existing = await fetch(endpoint + '?ref=' + encodeURIComponent(adminGitHubBranch), { headers: headers });
+  if (!existing.ok && existing.status !== 404) throw new Error('Unable to check the current file on GitHub. Retry after reconnecting.');
   var sha = existing.ok ? (await existing.json()).sha : null;
   var body = { message: message, content: contentBase64, branch: adminGitHubBranch };
   if (sha) body.sha = sha;
@@ -712,14 +678,35 @@ async function githubPutFile(filePath, contentBase64, message) {
 }
 
 async function publishAdminChanges() {
+  if (publishing || !adminDirty) return;
   if (!adminGitHubToken) { showGitHubConnectModal(); return; }
-  var pendingProjects = projects.filter(function(project) { return project.approvalPending && !project.hidden; });
-  if (pendingProjects.length && !confirm('Publication check: ' + pendingProjects.length + ' visible project(s) are still marked approval pending:\n\n' + pendingProjects.map(function(project) { return '• ' + project.title; }).join('\n') + '\n\nPublish anyway?')) return;
+  var pendingProjects = projects.filter(function(project) { return project.approvalPending; });
+  if (pendingProjects.length) { alert('Publication on hold. Check client permissions, including hidden entries, for ' + pendingProjects.map(function(p){return p.title;}).join(', ')); return; }
+  const clientBoards = new Set(['onpole-wearable-pcb','grtb001-telemetry','cm4-carrier']);
+  const restricted = projects.filter(p=>clientBoards.has(p.id) && p.images.some(m=>
+    /schematic|gerber|\.kicad_|\.zip(?:$|[?#])|\.pdf(?:$|[?#])/i.test((m.src.startsWith('data:')?'':m.src)+' '+(m.alt||''))
+  ));
+  if (restricted.length) {
+    alert('Check client media before publishing. Remove schematics and source documents from ' + restricted.map(p=>p.title).join(', '));
+    return;
+  }
   if (!confirm('Publish the current portfolio changes to ' + adminGitHubRepo + ' on branch ' + adminGitHubBranch + '? This creates GitHub commits and updates the live site automatically.')) return;
   var publishButton = document.getElementById('adminPublish');
+  publishing = true;
+  document.querySelector('main').inert = true;
   publishButton.disabled = true;
   publishButton.textContent = 'Publishing…';
   try {
+    // Content-only publishing cannot add a local media file referenced by path.
+    if (location.protocol === 'file:' || ['127.0.0.1','localhost'].includes(location.hostname)) {
+      const treeUrl = 'https://api.github.com/repos/' + adminGitHubRepo + '/git/trees/' + encodeURIComponent(adminGitHubBranch) + '?recursive=1';
+      const res = await fetch(treeUrl, {headers: {Authorization: 'Bearer ' + adminGitHubToken}});
+      if (!res.ok) throw new Error('Could not check files on GitHub.');
+      const tree = await res.json();
+      const paths = new Set(tree.tree.map(file=>file.path));
+      const required = ['assets/sa.svg','assets/project-reel.mp4','assets/project-poster.webp', ...projects.flatMap(p=>p.images.flatMap(i=>i.poster?[i.src,i.poster]:[i.src])).filter(src=>src.startsWith('assets/'))];
+      if (required.some(path=>!paths.has(path))) throw new Error('Deploy the site and new media before publishing content edits.');
+    }
     for (var p = 0; p < projects.length; p++) {
       var project = projects[p];
       for (var i = 0; i < (project.images || []).length; i++) {
@@ -746,23 +733,52 @@ async function publishAdminChanges() {
     await githubPutFile('portfolio-data.js', encodeUtf8Base64('window.PORTFOLIO_DATA = ' + JSON.stringify(projects, null, 2) + ';\n'), 'Update direct-open project fallback');
     await githubPutFile('site-content.json', encodeUtf8Base64(JSON.stringify(pageContent || {}, null, 2) + '\n'), 'Update portfolio page content');
     await githubPutFile('site-content.js', encodeUtf8Base64('window.PORTFOLIO_PAGE_CONTENT = ' + JSON.stringify(pageContent || {}, null, 2) + ';\n'), 'Update direct-open page fallback');
+    try { localStorage.removeItem(draftKey); } catch (_) {}
     adminDirty = false;
     updateAdminPublishState();
     renderProjects();
-    showToast('Published successfully. GitHub Pages will update automatically.');
+    showToast('Saved to GitHub. Checking the live site…');
+    verifyPages(JSON.stringify(projects), JSON.stringify(pageContent || {}));
   } catch (error) {
     console.error(error);
     showToast(error.message || 'Publish failed');
   } finally {
-    publishButton.disabled = false;
-    publishButton.textContent = adminDirty ? 'Publish changes' : 'Published';
+    publishing = false;
+    document.querySelector('main').inert = false;
+    publishButton.disabled = !adminDirty;
+    publishButton.textContent = adminDirty ? 'Publish changes' : 'Saved to GitHub';
   }
+}
+
+async function verifyPages(data, content) {
+  var button = document.getElementById('adminPublish');
+  if (location.protocol !== 'https:' || location.hostname !== 'seif-aldeen.github.io' || adminGitHubRepo !== 'seif-aldeen/seif-aldeen.github.io') {
+    showToast('Saved to GitHub. Check the live site after deployment.');
+    return;
+  }
+  for (var attempt=0; attempt<12; attempt++) {
+    await new Promise(function(resolve){setTimeout(resolve, 10000);});
+    if (adminDirty || JSON.stringify(projects)!==data || JSON.stringify(pageContent||{})!==content) return;
+    try {
+      var responses = await Promise.all(['portfolio-data.js','site-content.js'].map(function(file){
+        return fetch(file+'?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();});
+      }));
+      var values=responses.map(function(body){return JSON.stringify(JSON.parse(body.slice(body.indexOf('=')+1).trim().replace(/;$/, '')));});
+      if (values[0]===data && values[1]===content && !adminDirty) {
+        button.textContent='Live data verified';
+        showToast('Live project and page data match your changes.');
+        return;
+      }
+    } catch (_) { /* A deployment may still be running. */ }
+  }
+  if (!adminDirty) button.textContent='Saved · Live update unverified';
 }
 
 function updateAdminPublishState() {
   var button = document.getElementById('adminPublish');
   if (!button) return;
   button.textContent = adminDirty ? 'Publish changes' : 'No unpublished changes';
+  button.disabled = !adminDirty || publishing;
   button.classList.toggle('admin-btn-success', adminDirty);
 }
 
@@ -798,6 +814,7 @@ function initAdminPanel() {
   bar.className = 'admin-bar';
   bar.innerHTML = '<div class="admin-bar-badge">Admin preview</div><div class="admin-bar-actions"><button class="admin-btn" id="adminConnect">Connect GitHub</button><button class="admin-btn" id="adminPublish">No unpublished changes</button><button class="admin-btn admin-btn-danger" id="adminExit">Exit admin</button></div>';
   document.body.appendChild(bar);
+  updateAdminPublishState();
   document.getElementById('adminConnect').addEventListener('click', showGitHubConnectModal);
   document.getElementById('adminPublish').addEventListener('click', publishAdminChanges);
   document.getElementById('adminExit').addEventListener('click', function() {
@@ -927,7 +944,7 @@ function openEditor(projectId) {
   var isNew = projectId === null;
   var proj = isNew ? { id: '', label: '', title: '', description: '', tags: [], categories: [], featured: false, hidden: true, approvalPending: true, status: 'Draft', statusTone: 'neutral', statusColor: '', images: [], coverSettings: { focusX: 50, focusY: 50, zoom: 1 }, rating: '', reviewTitle: '', reviewText: '', reviewDate: '', detail: { overview: '', objective: '', role: '', highlights: '', milestones: '', decisions: '', deliverables: '', challenges: '', results: '', technologies: '' } } : JSON.parse(JSON.stringify(getProject(projectId)));
   var coverSettings = normalizeCoverSettings(proj);
-  var coverSource = proj.images && proj.images[0] && (proj.images[0].type || detectMediaType(proj.images[0].src)) !== 'video' ? proj.images[0].src : '';
+  var coverSource = coverOf(proj.images?.[0]);
   var overlay = document.createElement('div');
   overlay.className = 'admin-modal-overlay';
 
@@ -1045,8 +1062,8 @@ function makeMediaItemHTML(media, index) {
   var label = media.src.length > 60 ? media.src.substring(0, 57) + '...' : media.src;
   var star = isCover ? '<span class="img-star is-cover">\u2605</span>' : '<span class="img-star" data-setcover="' + index + '">\u2606</span>';
   var badge = type === 'video' ? '<span class="img-video-badge">\u25B6</span>' : '';
-  var thumb = type === 'video' ? '<div class="img-thumb img-thumb-video" style="width:48px;height:36px;background:#1e293b;display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:4px;"><span style="color:#94a3b8;font-size:0.7rem;">\u25B6</span></div>' : '<img class="img-thumb" src="' + escHtml(media.src) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">';
-  return '<div class="image-sortable-item" data-index="' + index + '" data-type="' + type + '">' + star + badge + thumb + '<input class="img-caption-input" type="text" value="' + escHtml(media.alt || '') + '" placeholder="Caption...">' +
+  var thumb = !coverOf(media) ? '<div class="img-thumb img-thumb-video" style="width:48px;height:36px;background:#1e293b;display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:4px;"><span style="color:#94a3b8;font-size:0.7rem;">\u25B6</span></div>' : '<img class="img-thumb" src="' + escHtml(coverOf(media)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">';
+  return '<div class="image-sortable-item" data-index="' + index + '" data-poster="' + escHtml(media.poster || '') + '" data-type="' + type + '">' + star + badge + thumb + '<input class="img-caption-input" type="text" value="' + escHtml(media.alt || '') + '" placeholder="Caption...">' +
     '<span class="img-url" title="' + escHtml(media.src) + '">' + escHtml(label) + '</span><button class="img-remove" title="Remove">&times;</button></div>';
 }
 
@@ -1059,12 +1076,12 @@ function updateCoverPreviewSource() {
   var preview = document.getElementById('coverAdjustPreview');
   if (!preview) return;
   var media = getMediaItems()[0];
-  if (!media || (media.type || detectMediaType(media.src)) === 'video') {
+  if (!coverOf(media)) {
     preview.removeAttribute('src');
     preview.alt = 'Choose an image as the project cover';
     return;
   }
-  preview.src = media.src;
+  preview.src = coverOf(media);
   preview.alt = media.alt || 'Homepage cover preview';
 }
 
@@ -1128,7 +1145,7 @@ function getMediaItems() {
     var captionInput = item.querySelector('.img-caption-input');
     var alt = captionInput ? captionInput.value.trim() : '';
     var type = item.getAttribute('data-type') || detectMediaType(src);
-    if (src) result.push({ src: src, alt: alt || '', type: type });
+    if (src) result.push({src, alt, type, ...(item.dataset.poster ? {poster:item.dataset.poster} : {})});
   });
   return result;
 }
@@ -1153,6 +1170,11 @@ function saveEdit(isNew) {
   var title = document.getElementById('edit-title').value.trim();
   if (!title) { showToast('Please enter a title'); return; }
   var images = getMediaItems();
+  var previous = getProject(id);
+  images.forEach(function(media) {
+    var original = previous?.images.find(item=>item.src===media.src);
+    if (original?.poster) media.poster = original.poster;
+  });
   var data = {
     id: id,
     label: document.getElementById('edit-label') ? document.getElementById('edit-label').value.trim() : '',
@@ -1260,28 +1282,51 @@ function closeModal() {
 function renderProjectDetail() {
   var params = new URLSearchParams(window.location.search);
   var id = params.get('id');
-  if (!id) { var h1 = document.querySelector('.project-header h1'); if (h1) h1.textContent = 'Project not found'; return; }
-  var proj = getProject(id);
-  if (!proj) { var h1 = document.querySelector('.project-header h1'); if (h1) h1.textContent = 'Project not found'; return; }
-  document.title = proj.title + ' | Seif Aldeen';
 
-  var absoluteUrl = function(path) { try { return new URL(path, window.location.href).href; } catch (_) { return path; } };
+  var proj = getProject(id);
+  if (!proj || proj.hidden || proj.approvalPending) {
+    document.title = 'Project unavailable | Seif Aldeen Saeed';
+    document.querySelector('main').innerHTML = '<section class="project-header"><a class="back-link" href="index.html#work">← View projects</a><h1>Project unavailable</h1></section>';
+    return;
+  }
+  document.body.dataset.projectId = proj.id;
+  document.getElementById('caseSummary').textContent = proj.description;
+  document.querySelector('.case-viewer').hidden = !proj.images.length;
+  document.title = proj.title + ' | Seif Aldeen Saeed';
+
+  var siteUrl = 'https://seif-aldeen.github.io/';
+  var absoluteUrl = function(path) { try { return new URL(path, siteUrl).href; } catch (_) { return path; } };
   var setMeta = function(selector, attribute, value) {
     var meta = document.querySelector(selector);
     if (meta) meta.setAttribute(attribute, value);
   };
   var metaDescription = (proj.description || proj.detail.overview || '').slice(0, 158);
   setMeta('meta[name="description"]', 'content', metaDescription);
-  setMeta('meta[property="og:title"]', 'content', proj.title + ' | Seif Aldeen');
+  setMeta('meta[property="og:title"]', 'content', document.title);
   setMeta('meta[property="og:description"]', 'content', metaDescription);
-  if (proj.images[0]) setMeta('meta[property="og:image"]', 'content', absoluteUrl(proj.images[0].src));
-  setMeta('link[rel="canonical"]', 'href', 'https://seif-aldeen.github.io/project.html?id=' + encodeURIComponent(proj.id));
+  var previewImage = proj.images.find(coverOf);
+  if (previewImage) {
+    setMeta('meta[property="og:image"]', 'content', absoluteUrl(coverOf(previewImage)));
+    setMeta('meta[property="og:image:alt"]', 'content', previewImage.alt || proj.title);
+  }
+  var canonical = siteUrl + 'project.html?id=' + encodeURIComponent(proj.id);
+  setMeta('link[rel="canonical"]', 'href', canonical);
+  setMeta('meta[property="og:url"]', 'content', canonical);
   var oldSchema = document.getElementById('projectSchema');
   if (oldSchema) oldSchema.remove();
   var schema = document.createElement('script');
   schema.type = 'application/ld+json';
   schema.id = 'projectSchema';
-  schema.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'CreativeWork', name: proj.title, description: metaDescription, creator: { '@type': 'Person', name: 'Seif Aldeen Saeed Ahmed', url: 'https://seif-aldeen.github.io/' }, image: (proj.images || []).filter(function(item) { return (item.type || detectMediaType(item.src)) !== 'video'; }).slice(0, 6).map(function(item) { return absoluteUrl(item.src); }), keywords: (proj.tags || []).join(', '), url: 'https://seif-aldeen.github.io/project.html?id=' + encodeURIComponent(proj.id) });
+  schema.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: proj.title,
+    description: metaDescription,
+    creator: { '@type': 'Person', name: 'Seif Aldeen Saeed', url: siteUrl },
+    image: proj.images.map(coverOf).filter(Boolean).slice(0,6).map(absoluteUrl),
+    keywords: proj.tags.join(', '),
+    url: canonical
+  });
   document.head.appendChild(schema);
 
   var headerEl = document.querySelector('.project-header h1');
@@ -1299,30 +1344,100 @@ function renderProjectDetail() {
   }
 
   var mediaContainer = document.querySelector('.media-container');
+  var leadCaption = document.getElementById('leadMediaCaption');
   function setHeroMedia(index) {
     if (!mediaContainer || !proj.images[index]) return;
     var media = proj.images[index];
+    if (leadCaption) leadCaption.textContent = media.alt || '';
     var type = media.type || detectMediaType(media.src);
     mediaContainer.innerHTML = '';
     if (type === 'video') {
-      var videoLaunch = document.createElement('button');
-      videoLaunch.className = 'video-launch';
-      videoLaunch.type = 'button';
-      videoLaunch.innerHTML = '<span class="video-launch-icon">\u25B6</span><strong>Play project video</strong><small>Opens the original video only when requested</small>';
-      videoLaunch.addEventListener('click', function() { window.open(media.src, '_blank', 'noopener'); });
-      mediaContainer.appendChild(videoLaunch);
+      var embed = getEmbedUrl(media.src);
+      if (/^https:\/\/drive\.google\.com\/file\/d\/[a-zA-Z0-9_-]+\/preview$/.test(embed)) {
+        var player = document.createElement('iframe');
+        player.title = media.alt || 'Project video';
+        player.src = embed;
+        player.allowFullscreen = true;
+        player.allow = 'fullscreen';
+        player.referrerPolicy = 'no-referrer';
+        mediaContainer.appendChild(player);
+      } else if (/\.(mp4|webm|mov)(?:[?#]|$)/i.test(media.src)) {
+        var player = document.createElement('video');
+        player.src = media.src;
+        player.controls = true;
+        player.playsInline = true;
+        player.preload = 'none'; if (media.poster) player.poster = media.poster;
+        player.setAttribute('aria-label',media.alt || proj.title);
+        mediaContainer.appendChild(player);
+      }
+      if (/^https?:/i.test(media.src)) {
+        var external = document.createElement('a');
+        external.textContent = 'Open video in a new tab ↗';
+        external.href = media.src;
+        external.target = '_blank';
+        external.rel = 'noopener noreferrer';
+        mediaContainer.appendChild(external);
+      }
     } else {
       var heroImg = document.createElement('img');
       heroImg.src = media.src;
       heroImg.alt = media.alt || proj.title;
       heroImg.decoding = 'async';
+      heroImg.tabIndex = 0;
+      heroImg.setAttribute('role','button');
+      heroImg.addEventListener('keydown',function(e){
+        if(e.key === 'Enter' || e.key === ' '){e.preventDefault();openLightbox(index);}
+      });
       heroImg.addEventListener('click', function() { openLightbox(index); });
       mediaContainer.appendChild(heroImg);
     }
-    document.querySelectorAll('.gallery-thumb').forEach(function(button, buttonIndex) { button.classList.toggle('is-active', buttonIndex === index); });
+    document.querySelectorAll('.gallery-thumb').forEach(function(button, buttonIndex) { button.classList.toggle('is-active', buttonIndex === index); button.setAttribute('aria-pressed', String(buttonIndex===index)); });
   }
-  if (proj.images.length) setHeroMedia(0);
-  else if (mediaContainer) mediaContainer.innerHTML = '<div class="media-fallback"><p>No media yet.</p></div>';
+  function showMedia(index) {
+    setHeroMedia(index);
+    mediaContainer.scrollIntoView({block:'center',behavior:'instant'});
+    mediaContainer.querySelector('iframe,video,a')?.focus({preventScroll:true});
+  }
+  var demo = proj.images.findIndex(function(item){ return item.type === 'video'; });
+  document.querySelector('.project-demo')?.remove();
+  if (demo >= 0 && !(demo===0 && proj.images[0].poster)) {
+    var play = document.createElement('button');
+    play.className = 'project-demo';
+    play.type = 'button';
+    play.textContent = '▶  Watch demo';
+    play.addEventListener('click', function(){ showMedia(demo); });
+    document.querySelector('.project-header').appendChild(play);
+  }
+  if (demo === 0 && proj.images[0].poster) {
+    const media=proj.images[0];
+    const start=document.createElement('button');
+    start.type='button';
+    start.className='poster-launch';
+    const photo=new Image();
+    photo.src=media.poster;
+    photo.alt=proj.title;
+    const label=document.createElement('span');
+    label.textContent='▶  Watch full demo';
+    start.append(photo,label);
+    start.onclick=()=>showMedia(0);
+    mediaContainer.replaceChildren(start);
+    if (leadCaption) leadCaption.textContent=media.alt;
+    if (/^https:\/\//.test(media.src)) {
+      const direct=document.createElement('a');
+      direct.href=media.src;
+      direct.target='_blank';
+      direct.rel='noopener noreferrer';
+      direct.textContent='Open video in a new tab ↗';
+      mediaContainer.append(direct);
+    }
+  } else if (proj.images.length) setHeroMedia(0);
+  else if (mediaContainer) {
+    mediaContainer.remove();
+    if (leadCaption) leadCaption.remove();
+  }
+  if (proj.images.length < 2) {
+    document.querySelectorAll('#case-gallery, a[href="#case-gallery"]').forEach(function(el) { el.remove(); });
+  }
 
   var thumbnails = document.getElementById('galleryThumbnails');
   if (thumbnails) {
@@ -1331,17 +1446,23 @@ function renderProjectDetail() {
       var type = media.type || detectMediaType(media.src);
       var button = document.createElement('button');
       button.type = 'button';
+      button.setAttribute('aria-pressed',String(index===0));
       button.className = 'gallery-thumb' + (index === 0 ? ' is-active' : '');
       button.setAttribute('aria-label', (type === 'video' ? 'Play ' : 'Show ') + (media.alt || ('media ' + (index + 1))));
+      if (media.poster) button.style.backgroundImage = 'url(' + JSON.stringify(media.poster) + ')';
       if (type === 'video') button.innerHTML = '<span class="gallery-thumb-video">\u25B6</span>';
       else button.innerHTML = '<img src="' + escHtml(media.src) + '" alt="" loading="lazy">';
-      button.addEventListener('click', function() { setHeroMedia(index); mediaContainer.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      button.addEventListener('click', function() { showMedia(index); });
       thumbnails.appendChild(button);
     });
     thumbnails.hidden = proj.images.length < 2;
   }
 
   var overviewEl = document.getElementById('detailOverview');
+  if (proj.detail.overview === proj.description) {
+    document.getElementById('case-overview').hidden = true;
+    document.querySelector('a[href="#case-overview"]').hidden = true;
+  }
   if (overviewEl) overviewEl.textContent = proj.detail.overview || 'No overview provided yet.';
   var objectiveEl = document.getElementById('detailObjective');
   if (objectiveEl) objectiveEl.textContent = proj.detail.objective || proj.description || 'No objective provided yet.';
@@ -1353,7 +1474,7 @@ function renderProjectDetail() {
   renderDetailSection('detailDecisions', 'Engineering Decisions', proj.detail.decisions, true);
   renderDetailSection('detailDeliverables', 'Selected Deliverables & Evidence', proj.detail.deliverables, true);
   renderDetailSection('detailChallenges', 'Challenges & Problem Solving', proj.detail.challenges);
-  renderDetailSection('detailResults', 'Results', proj.detail.results);
+  renderDetailSection('detailResults', 'Current Stage & Validation', proj.detail.results);
   var clientFeedback = document.getElementById('detailClientFeedback');
   if (clientFeedback) {
     if (!proj.reviewText && !proj.rating) {
@@ -1370,14 +1491,16 @@ function renderProjectDetail() {
   if (gallery) {
     gallery.innerHTML = '';
     proj.images.forEach(function(media, i) {
-      if (i === 0) return;
+      if (i === 0 || (proj.id==='cm4-carrier' && /\/(original-front|original-rear|carrier-bottom)\.webp$/.test(media.src))) return;
       var type = media.type || detectMediaType(media.src);
       var figure = document.createElement('figure');
       figure.className = 'gallery-figure';
+      figure.dataset.mediaIndex = i;
       if (type === 'video') {
         var videoCard = document.createElement('div');
         videoCard.className = 'gallery-video-card';
-        videoCard.innerHTML = '<span>\u25B6</span><strong>Play video</strong><small>Loaded on demand</small>';
+        if (media.poster) videoCard.style.backgroundImage = 'linear-gradient(#03102222,#031022bb),url(' + JSON.stringify(media.poster) + ')';
+        videoCard.innerHTML = '<span>\u25B6</span><strong>Play video</strong><small>' + (media.src.startsWith('assets/') ? 'Silent preview' : 'Google Drive') + '</small>';
         figure.appendChild(videoCard);
       } else {
         var el = document.createElement('img');
@@ -1396,24 +1519,51 @@ function renderProjectDetail() {
   }
 
   lightboxImages = proj.images;
+  const comparison = document.getElementById('board-comparison');
+  if (comparison) comparison.remove();
+  if (proj.id === 'cm4-carrier') {
+    const pair = ['original-front.webp','carrier-top.webp','original-rear.webp','carrier-bottom.webp'].map(name=>proj.images.findIndex(m=>m.src.endsWith('/'+name)));
+    if (pair.every(i=>i>=0)) {
+      const section = document.createElement('section');
+      section.id = 'board-comparison';
+      section.innerHTML = '<h2>From reference hardware to KiCad</h2><p>Compare the mounting holes, edge cutout and terminal blocks on the original board with my four-layer redesign.</p><div class="comparison-pair"></div>';
+      pair.forEach((idx,i)=>{
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const img = document.createElement('img');
+        img.src = proj.images[idx].src;
+        img.alt = proj.images[idx].alt;
+        img.loading = 'lazy';
+        const caption = document.createElement('span');
+        caption.textContent = ['Front · Original hardware','Front · KiCad reconstruction','Rear · Original hardware','Rear · KiCad reconstruction'][i];
+        btn.append(img,caption);
+        btn.addEventListener('click',()=>openLightbox(idx));
+        section.lastElementChild.appendChild(btn);
+      });
+      document.getElementById('case-overview').after(section);
+    }
+  }
 
   if (gallery) {
     gallery.querySelectorAll('.gallery-figure').forEach(function(fig) {
       fig.style.cursor = 'pointer';
+      fig.tabIndex = 0;
+      fig.setAttribute('role','button');
+      fig.addEventListener('keydown',function(e){
+        if(e.key === 'Enter' || e.key === ' '){e.preventDefault();fig.click();}
+      });
       fig.addEventListener('click', function() {
-        var img = fig.querySelector('img');
-        var figureIndex = Array.prototype.indexOf.call(gallery.children, fig) + 1;
-        var idx = img ? lightboxImages.findIndex(function(x) { return absoluteUrl(x.src) === img.src; }) : figureIndex;
-        if (idx >= 0) {
-          var itemType = lightboxImages[idx].type || detectMediaType(lightboxImages[idx].src);
-          if (itemType === 'video') window.open(lightboxImages[idx].src, '_blank');
-          else openLightbox(idx);
-        }
+        var idx = Number(fig.dataset.mediaIndex);
+        var item = lightboxImages[idx];
+        if (!item) return;
+        var itemType = item.type || detectMediaType(item.src);
+        if (itemType === 'video') showMedia(idx);
+        else openLightbox(idx);
       });
     });
   }
 
-  var visibleProjects = projects.filter(function(project) { return !project.hidden; });
+  var visibleProjects = projects.filter(function(project) { return !project.hidden && !project.approvalPending; });
   var currentIndex = visibleProjects.findIndex(function(project) { return project.id === proj.id; });
   var prev = currentIndex > 0 ? visibleProjects[currentIndex - 1] : null;
   var next = currentIndex >= 0 && currentIndex < visibleProjects.length - 1 ? visibleProjects[currentIndex + 1] : null;
@@ -1437,6 +1587,8 @@ function renderProjectDetail() {
 function renderDetailSection(id, label, content, isList) {
   var container = document.getElementById(id);
   if (!container) return;
+  var sectionLink = document.querySelector('.case-study-nav a[href="#' + id + '"]');
+  if (sectionLink) sectionLink.hidden = !content || !content.trim();
   if (!content || !content.trim()) { container.style.display = 'none'; return; }
   container.style.display = '';
   var heading = container.querySelector('h2');
@@ -1454,7 +1606,9 @@ function renderDetailSection(id, label, content, isList) {
 /* ============================================================
    LIGHTBOX
    ============================================================ */
+let lastMediaFocus;
 function openLightbox(index) {
+  lastMediaFocus = document.activeElement;
   lightboxIndex = index;
   var overlay = document.getElementById('lightbox');
   var img = document.getElementById('lightboxImg');
@@ -1464,17 +1618,21 @@ function openLightbox(index) {
   var item = lightboxImages[index];
   var itemType = item.type || detectMediaType(item.src);
   if (itemType === 'video') { window.open(item.src, '_blank'); return; }
-  img.src = item.src;
-  img.alt = item.alt || '';
-  counter.textContent = (index + 1) + ' / ' + lightboxImages.length;
   overlay.classList.add('open');
+  updatePhoto();
+  document.querySelector('.case-bar').inert=true;
   document.body.style.overflow = 'hidden';
+  document.querySelector('main').inert = true;
+  document.getElementById('lightboxClose').focus();
 }
 
 function closeLightbox() {
   var overlay = document.getElementById('lightbox');
   if (!overlay) return;
   overlay.classList.remove('open');
+  document.querySelector('.case-bar').inert=false;
+  document.querySelector('main').inert = false;
+  if (lastMediaFocus) lastMediaFocus.focus({preventScroll:true});
   document.body.style.overflow = '';
 }
 
@@ -1488,26 +1646,70 @@ function findImageIndex(start, dir) {
   return -1;
 }
 
-function lightboxPrev() {
-  if (lightboxImages.length === 0) return;
-  var next = findImageIndex(lightboxIndex, -1);
-  if (next < 0) return;
-  lightboxIndex = next;
-  var img = document.getElementById('lightboxImg');
-  var counter = document.getElementById('lightboxCounter');
-  if (img) img.src = lightboxImages[next].src;
-  if (counter) counter.textContent = (next + 1) + ' / ' + lightboxImages.length;
+function stepPhoto(direction) {
+  const next=findImageIndex(lightboxIndex,direction);
+  if(next<0)return;
+  lightboxIndex=next;
+  updatePhoto();
+}
+function lightboxPrev(){stepPhoto(-1)}
+function lightboxNext(){stepPhoto(1)}
+
+function initUtilities() {
+  document.querySelectorAll('[data-copy]').forEach(button=>{
+    const original = button.textContent;
+    if (button.dataset.copy==='project' && location.protocol==='file:') button.textContent='Copy local link';
+    const label = button.textContent;
+    let reset;
+    button.setAttribute('aria-live','polite');
+    button.onclick = async()=>{
+      const value = button.dataset.copy==='email' ? document.querySelector('a[href^="mailto:"]').href.slice(7).split('?')[0] : location.href.split('#')[0];
+      try {
+        await navigator.clipboard.writeText(value);
+        button.textContent='Copied ✓';
+        clearTimeout(reset);
+        reset=setTimeout(()=>button.textContent=label,2000);
+      } catch { window.prompt(original,value); }
+    };
+  });
+  const links = [...document.querySelectorAll('#nav a')];
+  const menu = document.querySelector('#nav');
+  if (menu) document.addEventListener('click',event=>{
+    if(menu.classList.contains('open')&&!event.target.closest('#nav,#hamburger')) document.getElementById('hamburger').click();
+  });
+  if (!links.length) return;
+  const update=()=>{
+    const current=window.scrollY+innerHeight>=document.documentElement.scrollHeight-4 ? links.at(-1) : links.filter(link=>document.querySelector(link.hash)?.getBoundingClientRect().top<=innerHeight*.32).pop();
+    links.forEach(link=>{
+      if (link===current) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  update();
+  window.addEventListener('scroll',update,{passive:true});
 }
 
-function lightboxNext() {
-  if (lightboxImages.length === 0) return;
-  var next = findImageIndex(lightboxIndex, 1);
-  if (next < 0) return;
-  lightboxIndex = next;
-  var img = document.getElementById('lightboxImg');
-  var counter = document.getElementById('lightboxCounter');
-  if (img) img.src = lightboxImages[next].src;
-  if (counter) counter.textContent = (next + 1) + ' / ' + lightboxImages.length;
+function setPhotoZoom(zoom) {
+  const box=document.getElementById('lightbox');
+  const button=document.getElementById('zoomPhoto');
+  box.classList.toggle('zoomed',zoom);
+  button.setAttribute('aria-pressed',String(zoom));
+  button.textContent=zoom?'Fit image':'Zoom in';
+  const area=box.querySelector('.lightbox-content');
+  area.scrollLeft=(area.scrollWidth-area.clientWidth)/2;
+  area.scrollTop=(area.scrollHeight-area.clientHeight)/2;
+}
+function updatePhoto() {
+  const media=lightboxImages[lightboxIndex];
+  const img=document.getElementById('lightboxImg');
+  const photos=lightboxImages.filter(i=>(i.type||detectMediaType(i.src))!=='video');
+  img.onload=()=>setPhotoZoom(false);
+  img.src=media.src;
+  img.alt=media.alt||'';
+  document.getElementById('photoCaption').textContent=img.alt;
+  document.getElementById('lightboxCounter').textContent=(photos.indexOf(media)+1)+' / '+photos.length;
+  document.querySelectorAll('.lightbox-nav').forEach(el=>el.hidden=photos.length<2);
+  setPhotoZoom(false);
 }
 
 function initLightboxUI() {
@@ -1516,13 +1718,36 @@ function initLightboxUI() {
   var prevBtn = document.getElementById('lightboxPrev');
   var nextBtn = document.getElementById('lightboxNext');
   if (!overlay) return;
+  const zoom=()=>setPhotoZoom(!overlay.classList.contains('zoomed'));
+  document.getElementById('zoomPhoto').onclick=zoom;
+  document.getElementById('lightboxImg').onclick=zoom;
+  const area=overlay.querySelector('.lightbox-content');
+  let touch;
+  area.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
+  area.addEventListener('touchend',e=>{
+    if(!touch||overlay.classList.contains('zoomed'))return;
+    const dx=e.changedTouches[0].clientX-touch.clientX;
+    const dy=e.changedTouches[0].clientY-touch.clientY;
+    if(Math.abs(dx)>56&&Math.abs(dx)>2*Math.abs(dy))stepPhoto(dx>0?-1:1);
+    touch=null;
+  });
   if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
   if (prevBtn) prevBtn.addEventListener('click', lightboxPrev);
   if (nextBtn) nextBtn.addEventListener('click', lightboxNext);
   overlay.addEventListener('click', function(e) { if (e.target === overlay) closeLightbox(); });
   document.addEventListener('keydown', function(e) {
     if (!overlay.classList.contains('open')) return;
+    if(e.key==='Tab'){
+      const items=[...overlay.querySelectorAll('button:not([hidden])')];
+      e.preventDefault();
+      items[(items.indexOf(document.activeElement)+(e.shiftKey?-1:1)+items.length)%items.length].focus();
+    }
     if (e.key === 'Escape') closeLightbox();
+    if(overlay.classList.contains('zoomed') && e.key.startsWith('Arrow')){
+      e.preventDefault();
+      area.scrollBy({left:({ArrowLeft:-80,ArrowRight:80})[e.key]||0,top:({ArrowUp:-80,ArrowDown:80})[e.key]||0});
+      return;
+    }
     if (e.key === 'ArrowLeft') lightboxPrev();
     if (e.key === 'ArrowRight') lightboxNext();
   });
@@ -1539,20 +1764,53 @@ function initScrollProgress() {
 }
 
 function initHeroVideo() {
-  var video = document.querySelector('.hero-video-bg video');
-  var source = video ? video.querySelector('source[data-src]') : null;
-  if (!video || !source) return;
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var saveData = navigator.connection && navigator.connection.saveData;
-  if (reduceMotion || saveData) return;
-  var startVideo = function() {
-    if (source.src) return;
-    source.src = source.getAttribute('data-src');
-    video.load();
-    video.play().catch(function() {});
-  };
-  if ('requestIdleCallback' in window) requestIdleCallback(startVideo, { timeout: 1800 });
-  else window.addEventListener('load', function() { setTimeout(startVideo, 700); }, { once: true });
+  const video=document.querySelector('.hero-video-bg video');
+  if (!video) return;
+  const source=video.querySelector('source'),still=document.getElementById('sceneStill');
+  const link=document.getElementById('reelLink'),toggle=document.getElementById('heroMotion');
+  const buttons=[...document.querySelectorAll('[data-scene]')];
+  const titles=['Auxilio · Competition robot','Gesture-controlled car','OnPole · Six-layer wearable','APEX · Driver display'];
+  const tags=['First place','Drive demo','KiCad 3D','Simulation'];
+  const images=['','','assets/projects/onpole-wearable-pcb/wearable-bottom.webp','assets/projects/apex/dashboard.png'];
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let scene=0,timer,visible=false,run=!reduced.matches&&!navigator.connection?.saveData;
+  function label(i){
+    scene=i;
+    link.textContent=titles[i];
+    link.href='project.html?id='+buttons[i].dataset.scene;
+    document.getElementById('sceneTag').textContent='0'+(i+1)+' / 04  ·  '+tags[i];
+    buttons.forEach((btn,j)=>btn.setAttribute('aria-pressed',String(j===i)));
+  }
+  function sync(){
+    clearTimeout(timer);
+    const play=run&&visible&&!document.hidden;
+    toggle.textContent=run?'Pause':'Play';
+    if(!play||scene>=2)video.pause();
+    if(!play)return;
+    if(scene>=2){timer=setTimeout(()=>choose((scene+1)%4),5000);return;}
+    if(!source.hasAttribute('src')){source.src=source.dataset.src;video.load();}
+    video.play().catch(e=>{if(e.name!=='AbortError'&&scene<2){run=false;toggle.textContent='Play';}});
+  }
+  function choose(i){
+    label(i);
+    still.hidden=i<2;
+    if(i>=2)still.src=images[i];
+    else {
+      if(!source.hasAttribute('src')){source.src=source.dataset.src;video.load();}
+      video.currentTime=i*5+.25;
+    }
+    sync();
+  }
+  video.addEventListener('timeupdate',()=>{if(scene<2&&!video.seeking&&!video.ended){const i=video.currentTime<5?0:1;if(i!==scene)label(i);}});
+  video.addEventListener('ended',()=>choose(2));
+  buttons.forEach((btn,i)=>btn.onclick=()=>{run=!reduced.matches;choose(i)});
+  toggle.onclick=()=>{run=!run;sync()};
+  toggle.hidden=false;
+  label(0);
+  document.addEventListener('visibilitychange',sync);
+  reduced.addEventListener('change',()=>{if(reduced.matches){run=false;sync()}});
+  if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(video);
+  else {visible=true;sync()}
 }
 
 /* ============================================================
@@ -1567,13 +1825,45 @@ document.addEventListener('DOMContentLoaded', function() {
   setupFadeObserver();
   observeFadeElements();
   initLightboxUI();
+  initUtilities();
   initScrollProgress();
-  loadData(function() {
-    loadPageContent(function() {
+  Promise.all([loadData(), loadPageContent()]).then(async function() {
+    function display() {
       renderSectionContent();
       if (document.getElementById('projectGrid')) renderProjects();
       if (document.querySelector('.project-page')) renderProjectDetail();
-      if (isDevMode) { initAdminPanel(); initSectionEditors(); }
-    });
+    }
+    if (!isDevMode) display();
+    if (location.protocol !== 'file:') {
+      try {
+        // Revalidate without delaying the visitor's first view. Never replace edited data.
+        const [fresh, sections] = await Promise.all(['portfolio-data.json','site-content.json'].map(async file=>{
+          const r = await fetch(file, {cache:'no-store', signal:AbortSignal.timeout(5500)});
+          if (!r.ok) throw Error(file);
+          return r.json();
+        }));
+        if (!Array.isArray(fresh) || !fresh.length || !sections) throw Error('Invalid content');
+        const changed = JSON.stringify(fresh)!==JSON.stringify(window.PORTFOLIO_DATA) ||
+          JSON.stringify(sections)!==JSON.stringify(window.PORTFOLIO_PAGE_CONTENT);
+        if (changed && !adminDirty) {
+          projects = fresh;
+          sanitizeProjects();
+          pageContent = sections;
+          if (!isDevMode) display();
+        }
+      } catch (_) {
+        if (isDevMode) {
+          display();
+          showToast('Unable to check the current content. Reload before editing.');
+          return;
+        }
+      }
+    }
+    if (isDevMode) {
+      restoreDraft();
+      display();
+      initAdminPanel();
+      initSectionEditors();
+    }
   });
 });
