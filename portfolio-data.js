@@ -73,7 +73,8 @@ window.PORTFOLIO_DATA = [
       "deliverables": "KiCad placement, routing and board views\nFront panel and rear enclosure CAD\nESP32 firmware and interactive controls simulator",
       "challenges": "",
       "objective": "Give robotics builders a way to isolate a fault at the workbench or beside the chassis without setting up a separate test rig for each check."
-    }
+    },
+    "repository": "pocketbench-pt01"
   },
   {
     "id": "apex",
@@ -134,7 +135,8 @@ window.PORTFOLIO_DATA = [
       "challenges": "The vehicle connection still needs independent verification. I kept device communication separate from the simulator so a working screen cannot be mistaken for a successful ECU session.",
       "results": "Both firmware targets compiled. Synthetic telemetry and mocked storage exercised event recording and alerts. The images show simulation only. Electrical testing, physical fit and vehicle compatibility remain unverified.",
       "technologies": "ESP32 · ESP32-C3 · Arduino C++ · Wi-Fi · K-Line · Classic CAN · KiCad · SOLIDWORKS · HTML/JavaScript"
-    }
+    },
+    "repository": "apex-vehicle-dashboard"
   },
   {
     "id": "onpole-wearable-pcb",
@@ -194,7 +196,8 @@ window.PORTFOLIO_DATA = [
     "categories": [
       "PCB Design",
       "Embedded Systems"
-    ]
+    ],
+    "repository": "onpole-wearable-pcb"
   },
   {
     "id": "cm4-carrier",
@@ -264,7 +267,8 @@ window.PORTFOLIO_DATA = [
       "deliverables": "Editable schematic and PCB\nFabrication, drill and assembly data\nRoute-length checks and prototype test plan",
       "challenges": "",
       "objective": "Rebuild a serviceable carrier while preserving the original connector positions, camera opening and mounting points."
-    }
+    },
+    "repository": "cm4-carrier-reconstruction"
   },
   {
     "id": "grtb001-telemetry",
@@ -319,7 +323,8 @@ window.PORTFOLIO_DATA = [
     "categories": [
       "PCB Design",
       "Embedded Systems"
-    ]
+    ],
+    "repository": "grtb001-rc-telemetry"
   },
   {
     "id": "neon-leon-security",
@@ -369,7 +374,8 @@ window.PORTFOLIO_DATA = [
     "categories": [
       "Embedded Systems",
       "IoT"
-    ]
+    ],
+    "repository": "neon-leon-prototype"
   },
   {
     "id": "ctf-robot",
@@ -459,7 +465,8 @@ window.PORTFOLIO_DATA = [
     "categories": [
       "Robotics",
       "Embedded Systems"
-    ]
+    ],
+    "repository": "auxilio-ctf-robot"
   },
   {
     "id": "suspension",
@@ -536,7 +543,8 @@ window.PORTFOLIO_DATA = [
     "statusTone": "neutral",
     "categories": [
       "Mechanical Design"
-    ]
+    ],
+    "repository": "formula-student-suspension"
   },
   {
     "id": "hand-gesture-rc",
@@ -631,7 +639,8 @@ window.PORTFOLIO_DATA = [
       "Robotics",
       "Embedded Systems",
       "PCB Design"
-    ]
+    ],
+    "repository": "gesture-control-rc-car"
   },
   {
     "id": "robosoccer_robot",
@@ -687,7 +696,8 @@ window.PORTFOLIO_DATA = [
     "categories": [
       "Robotics",
       "Embedded Systems"
-    ]
+    ],
+    "repository": "robosoccer-drive-control"
   },
   {
     "id": "sonic-guard",
@@ -729,7 +739,8 @@ window.PORTFOLIO_DATA = [
       "deliverables": "",
       "challenges": "",
       "objective": "Route the switching stage within a fixed outline and verify the transducer drive experimentally."
-    }
+    },
+    "repository": "sonic-guard-driver"
   },
   {
     "id": "motor360",
@@ -813,7 +824,8 @@ window.PORTFOLIO_DATA = [
       "deliverables": "Bench recordings and trial plots\nSimulink feedback diagram\nMATLAB tuning and stability plots",
       "challenges": "",
       "objective": "Find a set of gains worth retesting on the real motor."
-    }
+    },
+    "repository": "motor360-position-control"
   },
   {
     "id": "fastener-sorter",
@@ -907,7 +919,8 @@ window.PORTFOLIO_DATA = [
       "deliverables": "Mechanical assembly views and PCB renders\nESP32 control firmware and Sortline interface\nBench observations and timing diagrams",
       "challenges": "Two touching nuts can produce one long pulse. Slowing the feeder gives the sensor time to clear between parts.",
       "objective": "Track the output of each sorting path while the machine runs."
-    }
+    },
+    "repository": "automatic-fastener-sorter"
   },
   {
     "id": "digital_clock_logic_circuit",
@@ -970,6 +983,7 @@ window.PORTFOLIO_DATA = [
     "statusTone": "complete",
     "categories": [
       "Digital Electronics"
-    ]
+    ],
+    "repository": "discrete-logic-clock"
   }
 ];

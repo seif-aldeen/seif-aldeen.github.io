@@ -485,6 +485,19 @@ function renderProjects() {
   if (!projects.length && !isDevMode) { grid.innerHTML = '<p>Projects could not load. <a href="index.html#work">Try again</a></p>'; return; }
 
   var availableProjects = projects.filter(function(project) { return isDevMode || (!project.hidden && !project.approvalPending); });
+  const actions=document.querySelector('.hero-actions');
+  if (actions) {
+    const first=Object.keys(hardwareViews).find(id=>viewMedia(id) && getProject(id).featured);
+    const existing=actions.querySelector('.demo-launch');
+    if(existing?.dataset.start!==first) {
+      existing?.remove();
+      if(first) {
+        const button=demoLaunch(first,'Interactive demos');
+        button.dataset.start=first;
+        actions.append(button);
+      }
+    }
+  }
   var heroMeta = document.querySelector('.hero-meta');
   if (heroMeta) {
     heroMeta.querySelector('.product-link')?.remove();
@@ -526,8 +539,11 @@ function renderProjects() {
   var more = availableProjects.filter(function(project) { return !project.featured && matches(project); });
 
   function createProjectCard(proj) {
-    var card = document.createElement('a');
-    card.href = 'project.html?id=' + encodeURIComponent(proj.id);
+    const interactive = viewMedia(proj.id);
+    const hasActions = interactive || validRepository(proj.repository);
+    const href = 'project.html?id=' + encodeURIComponent(proj.id);
+    var card = document.createElement(hasActions ? 'article' : 'a');
+    if (!hasActions) card.href = href;
     card.className = 'work-card fade-in' + (proj.hidden ? ' admin-hidden-project' : '');
     card.dataset.projectId = proj.id;
     var overlay = '';
@@ -565,6 +581,16 @@ function renderProjects() {
     var statusHtml = isDevMode || proj.id === 'ctf-robot' ? statusBadgeHtml(proj) : '';
     var hiddenHtml = proj.hidden ? '<span class="project-hidden-badge">Hidden</span>' : '';
     card.innerHTML = overlay + '<div class="project-cover-shell">' + coverHtml + statusHtml + hiddenHtml + '<span class="view-case-study">View Case Study \u2192</span></div><div class="card-content"><span class="card-label">' + escHtml(proj.label) + '</span>' + ratingHtml + '<h3>' + escHtml(proj.title) + '</h3><p>' + escHtml(proj.description) + '</p><ul class="tag-list">' + proj.tags.slice(0, 3).map(function(t) { return '<li>' + escHtml(t) + '</li>'; }).join('') + '</ul></div>';
+    if (hasActions) {
+      card.classList.add('has-demo');
+      const title = card.querySelector('h3');
+      const study = document.createElement('a');
+      study.className = 'study-link';
+      study.href = href;
+      study.textContent = title.textContent;
+      title.replaceChildren(study);
+      if (!isDevMode) setProjectActions(card.querySelector('.card-content'), proj);
+    }
     if (isDevMode) {
       card.addEventListener('click', function(e) { e.preventDefault(); openEditor(proj.id); });
       card.addEventListener('mouseenter', function() { var o = card.querySelector('.edit-overlay'); if (o) o.style.opacity = '1'; });
@@ -952,6 +978,7 @@ function openEditor(projectId) {
   overlay.innerHTML = '<div class="admin-modal"><div class="admin-modal-header"><h2>' + (isNew ? 'New Project' : 'Edit Project') + '</h2><button class="admin-modal-close" id="modalClose">&times;</button></div><div class="admin-modal-body">' +
     '<div class="admin-field"><label>Project ID</label><input class="admin-input" id="edit-id" value="' + escHtml(proj.id) + '" ' + (isNew ? '' : 'readonly style="opacity:0.6"') + '></div>' +
     '<div class="admin-field"><label>Category Label</label><input class="admin-input" id="edit-label" value="' + escHtml(proj.label) + '"></div>' +
+    '<div class="admin-field"><label for="edit-repository">GitHub repository (name only, optional)</label><input class="admin-input" id="edit-repository" placeholder="pocketbench-pt01" value="' + escHtml(proj.repository || '') + '"></div>' +
     '<div class="admin-field"><label>Title</label><input class="admin-input" id="edit-title" value="' + escHtml(proj.title) + '"></div>' +
     '<div class="admin-field"><label>Description</label><textarea class="admin-input" id="edit-desc" rows="3">' + escHtml(proj.description) + '</textarea></div>' +
     '<div class="admin-field"><label>Tags</label><input class="admin-input" id="edit-tags" value="' + escHtml(proj.tags.join(', ')) + '"></div>' +
@@ -1169,6 +1196,8 @@ function saveEdit(isNew) {
   if (isNew && getProject(id)) { showToast('Project ID "' + id + '" already exists'); return; }
   var title = document.getElementById('edit-title').value.trim();
   if (!title) { showToast('Please enter a title'); return; }
+  const repository = document.getElementById('edit-repository').value.trim();
+  if (repository && !validRepository(repository)) { showToast('Enter the repository name only, without the GitHub URL'); return; }
   var images = getMediaItems();
   var previous = getProject(id);
   images.forEach(function(media) {
@@ -1179,6 +1208,7 @@ function saveEdit(isNew) {
     id: id,
     label: document.getElementById('edit-label') ? document.getElementById('edit-label').value.trim() : '',
     title: title,
+    repository: repository,
     description: document.getElementById('edit-desc').value.trim(),
     tags: document.getElementById('edit-tags').value.trim().split(',').map(function(t) { return t.trim(); }).filter(Boolean),
     categories: document.getElementById('edit-categories').value.trim().split(',').map(function(t) { return t.trim(); }).filter(Boolean),
@@ -1218,6 +1248,7 @@ function saveEdit(isNew) {
     if (proj) {
       proj.label = data.label;
       proj.title = data.title;
+      proj.repository = data.repository;
       proj.description = data.description;
       proj.tags = data.tags;
       proj.categories = data.categories;
@@ -1253,6 +1284,7 @@ function duplicateProject(projectId) {
   var suffix = 2;
   while (getProject(nextId)) { nextId = base + '-' + suffix++; }
   clone.id = nextId;
+  clone.repository = '';
   clone.title = original.title + ' (Copy)';
   clone.featured = false;
   clone.hidden = true;
@@ -1337,6 +1369,7 @@ function renderProjectDetail() {
   if (tagsEl) tagsEl.innerHTML = proj.tags.map(function(t) { return '<li>' + escHtml(t) + '</li>'; }).join('');
   var statusDetail = document.getElementById('projectStatusDetail');
   if (statusDetail) statusDetail.innerHTML = proj.status ? statusBadgeHtml(proj) : '';
+  setProjectActions(document.querySelector('.project-header'), proj);
   var ratingDetail = document.getElementById('projectRatingDetail');
   if (ratingDetail) {
     ratingDetail.hidden = !proj.rating;
@@ -1763,12 +1796,249 @@ function initScrollProgress() {
   });
 }
 
+/* Interactive hardware views. Only use media still listed in the public project. */
+const hardwareViews = {
+  pocketbench: {
+    name: 'PocketBench', action: 'Explore the assembly', heading: 'Inside PocketBench PT01',
+    files: ['enclosure.webp','pt01-top.webp','rear-shell.webp'], render: pocketView
+  },
+  'cm4-carrier': {
+    name: 'CM4 carrier', action: 'Compare the boards', heading: 'From hardware to KiCad',
+    files: ['original-front.webp','carrier-layout.webp','carrier-top.webp'], render: carrierView
+  },
+  apex: {
+    name: 'APEX', action: 'Try the dashboard', heading: 'APEX dashboard simulator',
+    files: ['dashboard.png','engine.png','faults.png'], render: dashView
+  }
+};
+
+function viewMedia(id) {
+  const project = getProject(id);
+  if (!hardwareViews[id] || !project || project.hidden || project.approvalPending || isDevMode) return null;
+  const media = hardwareViews[id].files.map(file =>
+    project.images.find(image => image.src === 'assets/projects/' + id + '/' + file));
+  return media.every(Boolean) ? media : null;
+}
+
+// Share the selected cover only, so unrelated cards never fly across the page.
+function prepareProjectTransition(event) {
+  if (!event.viewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.querySelector('.hw-dialog[open]') || isDevMode) return;
+  const entry = event.activation?.entry || window.navigation?.activation?.from;
+  if (!entry?.url) return;
+  const other = new URL(entry.url);
+  const id = document.body?.dataset.projectId || other.searchParams.get('id');
+  if (!id || other.origin!==location.origin || other.searchParams.has('admin')) return;
+  const cover = document.body.dataset.projectId
+    ? document.querySelector('.case-viewer .media-container')
+    : document.querySelector('.work-card[data-project-id="' + CSS.escape(id) + '"] .project-cover-shell');
+  if (!cover || cover.hidden) return;
+  const rect = cover.getBoundingClientRect();
+  if (!rect.height || rect.bottom<0 || rect.top>innerHeight) return;
+  cover.style.viewTransitionName = 'selected-hardware';
+  const cleanup = () => cover.style.removeProperty('view-transition-name');
+  event.viewTransition.finished.then(cleanup,cleanup);
+}
+window.addEventListener('pageswap',prepareProjectTransition);
+window.addEventListener('pagereveal',prepareProjectTransition);
+
+function validRepository(name) {
+  return typeof name === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$/.test(name);
+}
+
+function setProjectActions(container, project) {
+  container.querySelector('.project-actions')?.remove();
+  const actions = document.createElement('div');
+  actions.className = 'project-actions';
+  if (viewMedia(project.id)) actions.append(demoLaunch(project.id));
+  if (validRepository(project.repository)) {
+    const anchor = document.createElement('a');
+    anchor.href = 'https://github.com/seif-aldeen/' + project.repository;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    anchor.className = 'repo-link';
+    anchor.setAttribute('aria-label', 'View ' + project.title + ' on GitHub');
+    anchor.innerHTML = 'View on GitHub <span aria-hidden="true">↗</span>';
+    actions.append(anchor);
+  }
+  if (actions.childElementCount) container.append(actions);
+}
+
+function demoLaunch(id, label) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'demo-launch';
+  button.setAttribute('aria-haspopup','dialog');
+  button.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2 1 8l11 6 11-6zM2 12l10 5.6L22 12M2 16.5 12 22l10-5.5"/></svg>';
+  button.append(label || hardwareViews[id].action);
+  button.onclick = () => openHardwareView(id);
+  return button;
+}
+
+function openHardwareView(startId) {
+  if (!viewMedia(startId) || document.querySelector('.hw-dialog')) return;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'hw-dialog';
+  dialog.setAttribute('aria-labelledby','hw-title');
+  dialog.innerHTML = '<div class="hw-inner"><div class="hw-top"><div class="hw-options" role="group" aria-label="Interactive projects"></div><button type="button" class="hw-close" aria-label="Close interactive view" autofocus>×</button></div><div class="hw-content"><h2 id="hw-title"></h2><div class="hw-demo"></div><div class="hw-footer"><p aria-live="polite"></p><a></a></div></div></div>';
+  const tabs = dialog.querySelector('.hw-options');
+  const stage = dialog.querySelector('.hw-demo');
+  const note = dialog.querySelector('p');
+  const link = dialog.querySelector('a');
+  const select = id => {
+    const media = viewMedia(id);
+    if (!media) return;
+    const config = hardwareViews[id];
+    dialog.dataset.view = id;
+    dialog.querySelector('h2').textContent = config.heading;
+    for (const button of tabs.children) button.setAttribute('aria-pressed',String(button.dataset.id === id));
+    const here = document.body.dataset.projectId === id;
+    link.textContent = here ? 'Back to project' : 'View case study ↗';
+    link.href = 'project.html?id=' + id;
+    link.onclick = here ? e => {e.preventDefault(); dialog.close();} : null;
+    stage.replaceChildren();
+    config.render(stage,media,note);
+    dialog.scrollTop = 0;
+  };
+  Object.keys(hardwareViews).filter(viewMedia).forEach(id => {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.textContent = hardwareViews[id].name;
+    tab.dataset.id = id;
+    tab.onclick = () => select(id);
+    tabs.append(tab);
+  });
+  select(startId);
+  dialog.querySelector('.hw-close').onclick = () => dialog.close();
+  dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+  dialog.onclose = () => {
+    dialog.remove();
+    document.dispatchEvent(new Event('hardwareviewchange'));
+  };
+  document.body.append(dialog);
+  dialog.showModal();
+  document.dispatchEvent(new Event('hardwareviewchange'));
+}
+
+function viewChoices(stage,labels,initial,onPick) {
+  const bar = document.createElement('div');
+  bar.className = 'hw-choices';
+  const choose = index => {
+    [...bar.children].forEach((btn,i) => btn.setAttribute('aria-pressed',String(i===index)));
+    onPick(index);
+  };
+  labels.forEach((label,i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.onclick = () => choose(i);
+    bar.append(button);
+  });
+  stage.append(bar);
+  choose(initial);
+  return choose;
+}
+
+function pocketView(stage,media,note) {
+  const stack = document.createElement('div');
+  stack.className = 'hw-stack';
+  const parts = ['Front panel','PCB','Rear shell'];
+  const captions = [
+    'Design study · Separate CAD and PCB views. Select a part to inspect it. Assembly and calibration are pending.',
+    'Front panel CAD · The display, rotary dial and controls share one face so the tester can be used on the bench.',
+    'KiCad 3D view · The board brings the servo, RC input and serial interfaces to the edge of the tester.',
+    'Rear shell CAD · The internal supports locate the board inside the enclosure. Physical fit still needs checking.'
+  ];
+  media.forEach((item,i) => {
+    const card = document.createElement('button');
+    card.className = 'hw-part';
+    card.type = 'button';
+    card.setAttribute('aria-label','Inspect '+parts[i]);
+    const image = new Image();
+    image.src = item.src;
+    image.alt = item.alt;
+    const name = document.createElement('span');
+    name.textContent = '0' + (i+1) + '  /  ' + parts[i];
+    card.append(image,name);
+    card.onclick = () => choose(stack.dataset.part === String(i+1) ? 0 : i+1);
+    stack.append(card);
+  });
+  stage.append(stack);
+  const choose = viewChoices(stage,['All parts',...parts],0,i => {
+    stack.dataset.part = i;
+    [...stack.children].forEach((card,k) => {
+      card.inert = i!==0 && k!==i-1;
+      card.setAttribute('aria-label',i===0?'Inspect '+parts[k]:'Show all parts');
+    });
+    note.textContent = captions[i];
+  });
+}
+
+function carrierView(stage,media,note) {
+  stage.innerHTML = '<div class="hw-board"><div class="hw-split"><img class="hw-original"><img class="hw-layer"><span class="hw-handle" aria-hidden="true">‹ ›</span><input class="hw-wipe" type="range" min="0" max="100" value="48" aria-label="Reveal original board"></div></div>';
+  const split = stage.querySelector('.hw-split');
+  const slider = stage.querySelector('input');
+  const original = stage.querySelector('.hw-original');
+  const layer = stage.querySelector('.hw-layer');
+  original.src = media[0].src;
+  original.alt = media[0].alt;
+  function wipe() {
+    split.style.setProperty('--wipe',slider.value+'%');
+    slider.setAttribute('aria-valuetext',slider.value+'% original hardware');
+  }
+  slider.oninput = wipe;
+  viewChoices(stage,['Original vs routing','Original vs 3D'],0,i=>{
+    split.classList.toggle('rendered', i===1);
+    layer.src = media[1+i].src;
+    layer.alt = media[1+i].alt;
+    if (slider.valueAsNumber>94) slider.value=48;
+    wipe();
+    note.textContent = 'Drag the divider to compare the original board (left) with '+(i?'the KiCad 3D view':'the KiCad routing')+' (right). Physical fit is unverified.';
+  });
+}
+
+function dashView(stage,media,note) {
+  stage.innerHTML = '<div class="hw-dash"><div class="dash-face"><div class="dash-top"><strong><i>///</i> APEX</strong><span>Simulation</span></div><div class="dash-body"></div></div></div><label class="dash-speed">Speed <input type="range" min="0" max="160" value="72" aria-label="Simulated speed in kilometres per hour"><output>72 km/h</output></label>';
+  const screen = stage.querySelector('.dash-body');
+  const slider = stage.querySelector('input');
+  const readout = stage.querySelector('output');
+  let page = 0;
+  function update() {
+    const speed = slider.valueAsNumber;
+    const rpm = Math.round(800 + speed * (2350-800)/72);
+    const warn = speed > 100;
+    readout.value = speed+' km/h';
+    stage.querySelector('.dash-face').classList.toggle('over-limit',warn && page===0);
+    if(page===0){
+      screen.querySelector('.rpm').textContent = rpm;
+      screen.querySelector('.speed').textContent = speed;
+      screen.querySelector('.rpm-bar').style.setProperty('--level',100*rpm/4800+'%');
+      screen.querySelector('.limit').textContent = warn ? 'Over limit' : 'Limit';
+    } else if(page===1) {
+      screen.querySelector('.rpm').textContent = rpm+' rpm';
+      screen.querySelector('.speed').textContent = speed+' km/h';
+    }
+  }
+  slider.oninput = update;
+  viewChoices(stage,['Drive','Engine','Faults'],0,i=>{
+    page = i;
+    stage.querySelector('.dash-speed').hidden = i===2;
+    if(i===0) screen.innerHTML='<div class="rpm-line">RPM <b class="rpm"></b></div><div class="rpm-bar"></div><div class="speed-main"><b class="speed"></b> km/h</div><div class="dash-readings"><div>Coolant<b>89 °C</b></div><div><span class="limit">Limit</span><b>100</b></div><div>Voltage<b>13.9 V</b></div></div>';
+    if(i===1) screen.innerHTML='<div class="dash-list"><div>Engine<b class="rpm"></b></div><div>Coolant<b>89 °C</b></div><div>ECU voltage<b>13.9 V</b></div><div>Speed<b class="speed"></b></div></div>';
+    if(i===2) screen.innerHTML='<div class="dash-list faults"><div>Engine 01<b>3 stored</b></div><div>Coolant · G62<b>00522</b></div><div>Air flow · G70<b>00553</b></div><div>Oxygen · G39<b>00525</b></div></div>';
+    update();
+    note.textContent = i===2 ? 'Sample fault codes for interface testing. No ECU was connected.' : 'Illustrative data only. Move the slider past 100 km/h in Drive to see the speed alert. Vehicle testing is pending.';
+  });
+}
+
 function initHeroVideo() {
   const video=document.querySelector('.hero-video-bg video');
   if (!video) return;
   const source=video.querySelector('source'),still=document.getElementById('sceneStill');
   const link=document.getElementById('reelLink'),toggle=document.getElementById('heroMotion');
   const buttons=[...document.querySelectorAll('[data-scene]')];
+  let stillProgress=0, lastTick=0;
+  const progress=value=>buttons[scene].style.setProperty('--elapsed',Math.min(100,Math.max(0,value))+'%');
   const titles=['Auxilio · Competition robot','Gesture-controlled car','OnPole · Six-layer wearable','APEX · Driver display'];
   const tags=['First place','Drive demo','KiCad 3D','Simulation'];
   const images=['','','assets/projects/onpole-wearable-pcb/wearable-bottom.webp','assets/projects/apex/dashboard.png'];
@@ -1776,18 +2046,30 @@ function initHeroVideo() {
   let scene=0,timer,visible=false,run=!reduced.matches&&!navigator.connection?.saveData;
   function label(i){
     scene=i;
+    stillProgress=0;
+    progress(0);
     link.textContent=titles[i];
     link.href='project.html?id='+buttons[i].dataset.scene;
     document.getElementById('sceneTag').textContent='0'+(i+1)+' / 04  ·  '+tags[i];
     buttons.forEach((btn,j)=>btn.setAttribute('aria-pressed',String(j===i)));
   }
   function sync(){
-    clearTimeout(timer);
-    const play=run&&visible&&!document.hidden;
+    clearInterval(timer);
+    const play=run&&visible&&!document.hidden&&!document.querySelector('.hw-dialog[open]');
     toggle.textContent=run?'Pause':'Play';
     if(!play||scene>=2)video.pause();
     if(!play)return;
-    if(scene>=2){timer=setTimeout(()=>choose((scene+1)%4),5000);return;}
+    if(scene>=2){
+      lastTick=performance.now();
+      timer=setInterval(()=>{
+        const now=performance.now();
+        stillProgress+=now-lastTick;
+        lastTick=now;
+        progress(stillProgress/50);
+        if(stillProgress>=5000)choose((scene+1)%buttons.length);
+      },100);
+      return;
+    }
     if(!source.hasAttribute('src')){source.src=source.dataset.src;video.load();}
     video.play().catch(e=>{if(e.name!=='AbortError'&&scene<2){run=false;toggle.textContent='Play';}});
   }
@@ -1801,13 +2083,14 @@ function initHeroVideo() {
     }
     sync();
   }
-  video.addEventListener('timeupdate',()=>{if(scene<2&&!video.seeking&&!video.ended){const i=video.currentTime<5?0:1;if(i!==scene)label(i);}});
+  video.addEventListener('timeupdate',()=>{if(scene<2&&!video.seeking&&!video.ended){const i=video.currentTime<5?0:1;if(i!==scene)label(i);progress((video.currentTime-i*5)*20);}});
   video.addEventListener('ended',()=>choose(2));
-  buttons.forEach((btn,i)=>btn.onclick=()=>{run=!reduced.matches;choose(i)});
+  buttons.forEach((btn,i)=>btn.onclick=()=>choose(i));
   toggle.onclick=()=>{run=!run;sync()};
   toggle.hidden=false;
   label(0);
   document.addEventListener('visibilitychange',sync);
+  document.addEventListener('hardwareviewchange',sync);
   reduced.addEventListener('change',()=>{if(reduced.matches){run=false;sync()}});
   if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(video);
   else {visible=true;sync()}
@@ -1846,6 +2129,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const changed = JSON.stringify(fresh)!==JSON.stringify(window.PORTFOLIO_DATA) ||
           JSON.stringify(sections)!==JSON.stringify(window.PORTFOLIO_PAGE_CONTENT);
         if (changed && !adminDirty) {
+          document.querySelector('.hw-dialog[open]')?.close();
           projects = fresh;
           sanitizeProjects();
           pageContent = sections;
